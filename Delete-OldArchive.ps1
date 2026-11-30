@@ -9,7 +9,7 @@
 					PARAM(
 
 						[Parameter(Mandatory=$true)]
-						[string]$DataDir = $DataDir ,
+						[string]$DataDir = $DataDir + "Archive" ,
 
 						[Parameter(Mandatory=$true)]
 						[uint32]$Hours = $Hours ,

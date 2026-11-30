@@ -21,7 +21,7 @@
 
 # CSV
 
-[string]$d  = $CSVDelimiter
+[string]$d  = $Delimiter
 
 # Write csv file + header if not exist
 if( !(Test-Path $csvFileName -PathType Leaf) )
@@ -164,7 +164,7 @@ Catch{
 		write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Data could not be appended to CSV file: $($csvFileName)"
 		write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Trying to append to temporary CSV file: $($csvFileName2)"
 
-		$csvFileName2 = $env:TEMP + (split-path $csvFileName -leaf)
+		$csvFileName2 = $env:TEMP + "\" + (split-path $csvFileName -leaf)
 		$csvData | Out-File $csvFileName2 -Encoding utf8 -Append -Force -Confirm:$false -EA STOP
 
 		write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Data appended to temporary CSV file: $($csvFileName2)"

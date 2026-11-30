@@ -18,7 +18,11 @@ function New-EventPieChartSvg {
 		# Do not use signal colors, as default
 		# if true --> add dark/medium/light for red,orange,yellow,green
 		[Parameter(Mandatory=$false)]
-		[boolean]$SignalColors = $false
+		[boolean]$SignalColors = $false ,
+		
+		# Csv delimiter
+		[Parameter(Mandatory=$false)]
+		[string]$CsvDelimiter = ','
 
 	)
 
@@ -61,9 +65,11 @@ function New-EventPieChartSvg {
     $lastLine = $lines |
         Where-Object { $_.Trim() } |
         Select-Object -Last 1
-
-    $headers = $headerLine.Split(';')
-    $values  = $lastLine.Split(';')
+	
+	[string]$d = $CsvDelimiter
+	
+    $headers = $headerLine.Split("$($d)")
+    $values  = $lastLine.Split("$($d)")
 
     if ($headers.Count -ne $values.Count) {
 

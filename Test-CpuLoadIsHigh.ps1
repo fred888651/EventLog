@@ -28,6 +28,6 @@ Function Test-CpuLoadIsHigh{
 
     }
 
-    RETURN ( ($maxCpuLoad | Measure-Object -Average).Average -ge $MaxCpuLoad )
+    RETURN ( ($cpu | Measure-Object -Average).Average -ge $MaxCpuLoad )
 
 }

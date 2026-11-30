@@ -71,7 +71,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 			Get-ChildItem $dataDir -filter '*.cliXML' | Where-Object{
 
 				$_.name -match $eType -AND
-				$_.CreationTime -ge (Get-Date).addhours(-$rHours)
+				$_.CreationTime -ge (Get-Date).addSeconds(-$Seconds)
 
 			} | ForEach-Object -Process {
 
@@ -89,7 +89,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 					{$_ -eq 'ApplicationWarning'}{ $eObj.ApplicationWarning = [uint32]$eData.count }
 
 					{$_ -eq 'SystemInformation'}{ $eObj.SystemInformation = [uint32]$eData.count }
-					{$_ -eq 'ApplicationInformation'}{ $eObj.SystemInformation = [uint32]$eData.count }
+					{$_ -eq 'ApplicationInformation'}{ $eObj.ApplicationInformation = [uint32]$eData.count }
 
 					{$_ -eq 'Security'}{ $eObj.Security = [uint32]$eData.count }
 
@@ -126,7 +126,7 @@ if( $Seconds -eq '900' ){
 if( $Seconds -eq '86400' ){
 
 	# $start3 = "yyyy-MM-dd"
-	$csvData += "$($start2)"
+	$csvData += "$($start3)"
 	$csvData += "$($d)"
 	$csvData += "$($eObj.SystemError)"
 	$csvData += "$($d)"
@@ -146,7 +146,9 @@ if( $Seconds -eq '86400' ){
 
 [string]$CsvData = "$CsvData".replace(' ','')
 
-write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eObj | ConvertTo-Json)'"
+write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eObj | ConvertTo-Json)'"
+write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($csvData)'"
+
 
 Try{
 	

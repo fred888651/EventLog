@@ -140,10 +140,11 @@ Function Get-WinEventLogParallel
 
 		# Create folder, if not exist
 
-		$dataDir  = join-path $homeDir "cliXML"
-		$CsvDir   = join-path $homeDir "CSV"
-		$GraphDir = join-path $homeDir "Graph"
-		$zipDir   = join-path $dataDir "Archive"
+		$dataDir    = join-path $homeDir "cliXML"
+		$CsvDir     = join-path $homeDir "CSV"
+		$GraphDir   = join-path $homeDir "Graph"
+		$zipDir     = join-path $dataDir "Archive"
+		$SummaryDir = join-path $homeDir "Summary"
 
 			@(
 
@@ -151,7 +152,8 @@ Function Get-WinEventLogParallel
 				$zipDir,
 				$logDir,
 				$GraphDir,
-				$CsvDir
+				$CsvDir,
+				$SummaryDir
 
 			) | foreach-object -process{
 
@@ -204,6 +206,36 @@ Function Get-WinEventLogParallel
 
 	# CSV filename
 	$start3 = $start.tostring("yyyy-MM-dd")
+	
+	# Summary storage 
+	$Summary = @{
+		
+		'DateTime' = $start2
+		'FQDN' = $fqdn
+		
+		'System' = @{
+			
+			'Error' = @{ Count = '0' }
+			'Warning' = @{ Count = '0' }
+			'Information' = @{ Count = '0' }
+			
+		}
+		
+		'Application' = @{
+			
+			'Error' = @{ Count = '0' }
+			'Warning' = @{ Count = '0' }
+			'Information' = @{ Count = '0' }
+			
+		}
+		
+		'Security' = @{
+			
+			Count = '0'
+			
+		}
+		
+	} # Summary
 
 	# Build event log queries
     $query                        = @{}
@@ -223,7 +255,9 @@ Function Get-WinEventLogParallel
 
                 $q = $_
                 [System.Collections.ArrayList]$r = @()
-                Function Get-DateTimeFQDN{ RETURN [string]"$((Get-Date).ToString("o")) $([System.Net.Dns]::GetHostByName($env:COMPUTERNAME).hostname)"; }
+
+				Set-Location $USING:HomeDir 
+				. .\Get-DateTimeFQDN.ps1 
 
                 Try
                 {
@@ -251,51 +285,59 @@ Function Get-WinEventLogParallel
 
                         {$_.logname -eq 'System' -AND $_.level -eq '2'}
                         {
-
-                            $cliXMLFile = $USING:dataDir + "\" + "SystemError_$($USING:start2)_$($USING:fqdn).cliXML"
+							
+							[string]$eType = "SystemError"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+							
 
                         }
 
                         {$_.logname -eq 'System' -AND $_.level -eq '3'}
                         {
 
-                            $cliXMLFile = $USING:dataDir + "\" + "SystemWarning_$($USING:start2)_$($USING:fqdn).cliXML"
-
+                            [string]$eType = "SystemWarning"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+							
                         }
 
                         {$_.logname -eq 'System' -AND $_.level -eq '4'}
                         {
 
-                            $cliXMLFile = $USING:dataDir + "\" + "SystemInformation_$($USING:start2)_$($USING:fqdn).cliXML"
-
+                            [string]$eType = "SystemInformation"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+							
                         }
 
                         {$_.logname -eq 'Application' -AND $_.level -eq '2'}
                         {
 
-                            $cliXMLFile = $USING:dataDir + "\" + "ApplicationError_$($USING:start2)_$($USING:fqdn).cliXML"
-
+                            [string]$eType = "ApplicationError"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+							
                         }
 
                         {$_.logname -eq 'Application' -AND $_.level -eq '3'}
                         {
 
-                            $cliXMLFile = $USING:dataDir + "\" + "ApplicationWarning_$($USING:start2)_$($USING:fqdn).cliXML"
-
+                            [string]$eType = "ApplicationWarning"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+							
                         }
 
                         {$_.logname -eq 'Application' -AND $_.level -eq '4'}
                         {
 
-                            $cliXMLFile = $USING:dataDir + "\" + "ApplicationInformation_$($USING:start2)_$($USING:fqdn).cliXML"
-
+                            [string]$eType = "ApplicationInformation"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+							
                         }
 
                         {$_.logname -eq 'Security' -AND $_.level -eq '0'}
                         {
 
-                            $cliXMLFile = $USING:dataDir + "\" + "Security_$($USING:start2)_$($USING:fqdn).cliXML"
-
+                            [string]$eType = "Security"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+							
                         }
 
                    } #switch
@@ -305,19 +347,77 @@ Function Get-WinEventLogParallel
 
                    if( !($null -eq $r) ){
 
-                       $r | Export-Clixml -Path $cliXMLFile -Encoding UTF8 -Force -Confirm:$false
-                       write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s exported to $($cliXMLfile) ."
+						$r | Export-Clixml -Path $cliXMLFile -Encoding UTF8 -Force -Confirm:$false
+                       
+					    # Summary populate 
+						[uint32]$eventCount = '0'
+						[uint32]$eventCount = $r.count
+						
+						Switch($q.value){
+							
+							{$_.LogName -eq 'System' -AND $_.level -eq '2'}
+							{
+								
+								$USING:Summary.System.Error.Count = $eventCount 
+								
+							}
+							
+							{$_.LogName -eq 'System' -AND $_.level -eq '3'}
+							{
+								
+								$USING:Summary.System.Warning.Count = $eventCount 
+								
+							}
+							
+							{$_.LogName -eq 'System' -AND $_.level -eq '4'}
+							{
+								
+								$USING:Summary.System.Information.Count = $eventCount 
+								
+							}
+							
+							{$_.LogName -eq 'Application' -AND $_.level -eq '2'}
+							{
+								
+								$USING:Summary.Application.Error.Count = $eventCount 
+								
+							}
+							
+							{$_.LogName -eq 'Application' -AND $_.level -eq '3'}
+							{
+								
+								$USING:Summary.Application.Warning.Count = $eventCount 
+								
+							}
+							
+							{$_.LogName -eq 'Application' -AND $_.level -eq '4'}
+							{
+								
+								$USING:Summary.Application.Information.Count = $eventCount 
+								
+							}
+							
+							{$_.LogName -eq 'Security'}
+							{
+								
+								$USING:Summary.Security.Count = $eventCount 
+								
+							}
+							
+						}
+						
+						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s exported to $($cliXMLfile) ."
 
-                       $r | ForEach-Object -Process {
+						$r | ForEach-Object -Process {
 
-							Write-Debug "$($_.timecreated) $($_.id) $($_.level) $($_.providername) $($_.recordid) $($_.message)"
+								Write-Debug "$($_.timecreated) $($_.id) $($_.level) $($_.providername) $($_.recordid) $($_.message)"
 
-					   }
+						}
 
-                       write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s found ."
+						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s found ."
 
-					   # Clean up
-                       $r = @()
+						# Clean up
+						$r = @()
 
                    }
                    else
@@ -333,8 +433,14 @@ Function Get-WinEventLogParallel
                 }
 
             } -ThrottleLimit $ThrottleLimit
-
-    }
+			
+			
+			# Write Summary to JSON file
+			Set-Location $homeDir 
+			. .\Write-SummaryFile.ps1 
+			Write-SummaryFile
+			
+	}
     End
     {
 

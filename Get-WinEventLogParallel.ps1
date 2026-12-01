@@ -432,7 +432,7 @@ Function Get-WinEventLogParallel
 
                 }
 
-            } -ThrottleLimit $ThrottleLimit
+            } -ThrottleLimit $ThrottleLimit # Foreach -parallel 
 			
 			
 			# Write Summary to JSON file

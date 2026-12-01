@@ -5,7 +5,7 @@
 				write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($o)"
 				$o = $null 
 				
-				$SummaryFile = join-path $SummaryDir "Summary_$($USING:start2)_$($USING:fqdn).json"	
+				$SummaryFile = join-path $SummaryDir "Summary_$($start2)_$($fqdn).json"	
 				
 				Try{
 				

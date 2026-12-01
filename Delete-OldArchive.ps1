@@ -25,9 +25,7 @@
 
 					try {
 
-						$CutoffDate = (Get-Date).AddHours((-1) * $Factor * $Hours)
-						
-						$files = Get-ChildItem -Path $DataDir -Filter $filter -ErrorAction Stop | Where-Object {$_.CreationTime -le $CutoffDate} 
+						$files = Get-ChildItem -Path $DataDir -Filter $filter -ErrorAction Stop | Where-Object {$_.CreationTime -le (get-date).addHours( (-1) * $Factor * $Hours )} 
 						
 						if ($null -eq $files) {
 

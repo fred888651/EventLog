@@ -1,38 +1,48 @@
-<#
-.Synopsis
+# Read Windows event log, scheduled to run every 15 minutes, forever 
 
-   Read windows event log every 15 minutes, forever
-   Export CSV with event count, Top error, full cliXML files for all event types, summary in json format 
-   
-   To schedule, run schedule.ps1
+# System Error/Warning/Information 
+# Application Error/Warning/Information 
+# Security
 
-   Intended use is deeper diagnostic for problematic client computers
-   Or servers, where you wish to keep forensic data
+# Event Data 
+# Store event data for all types in full cliXML format, in separate files, full format, null events also exported
 
-   Runs in parallel
+# Graph
+# Generate pie chart graph for all 7 event types, SVG format
 
-   Requires powerhell 7.x
+# CSV
+# Write CSV file, with simple event count for for all 7 event types 
+# One CSV file every 15 minutes 
+# One CSV file every midnight, with sum for last 24 hours
 
-   Requires administrative privileges for security event log to be queried
+# Retention policy:
+# Compress data files older than d days (cliXML) 
+# Remove cliXML files that is archived "zipped"
+# Remove compressed data files older than 2 x d days (zip) 
 
-.DESCRIPTION
+# Requirements:
+# Requires powershell 7.x , runs in parallel / asynchronous mode 
+# Requires adminstrator privileges, required to read security event log 
+# Desinged to run fast and lightweight, good for problematic client machines, as well as servers, where deeper diagnostic data/forensic data needed  
 
-   Exports System + application error/warning/info + security to cliXML + CSV + JSON
-   Automatic retention policy, archive old cliXML using zip compression (14 days) 
-   Delete old compressed files (2 x 14 days)
-   
-.EXAMPLE
-   Get-WinEventLogParallel
+# How to get started
 
-.EXAMPLE
-   Get-WinEventLogParallel -computerNameStartWith "SH"
+# Copy all files to C:\SCRIPTS\Get-WinEventLogParallel 
 
-.EXAMPLE
-   Get-WinEventLogParallel -Hours (14*24) -verbose -debug
+# Run (as admin)  from powershell 
 
-.Author
+# .\schedule.ps1 
 
-Fredrik Hedlund 
-2026-12-01 
 
-#>
+# "Uninstall"
+
+# Run (as admin) from powershell 
+
+# .\unschedule.ps1
+ 
+
+# Tested with powershell 7.6.10 on Windows 10 , Windows Server 2025 Datacenter
+
+# Use at your own risk, with great strength, comes great responsibility
+
+# 2026 11 29 Fredrik Hedlund 

@@ -1,8 +1,9 @@
 <#
 .Synopsis
 
-   Read windows event log every 15 minutes
-   Export to separate files for system/application/security and error/warning/info
+   Read windows event log every 15 minutes, forever
+   Export CSV with event count, Top error, full cliXML files for all event types, summary in json format 
+   
    To schedule, run schedule.ps1
 
    Intended use is deeper diagnostic for problematic client computers
@@ -16,10 +17,10 @@
 
 .DESCRIPTION
 
-   Exports System + application error/warning/info + security to cliXML files, date in filename
-   Compress cliXML files after 14 days using tar
-   Delete tar files after 14 days
-
+   Exports System + application error/warning/info + security to cliXML + CSV + JSON
+   Automatic retention policy, archive old cliXML using zip compression (14 days) 
+   Delete old compressed files (2 x 14 days)
+   
 .EXAMPLE
    Get-WinEventLogParallel
 
@@ -28,6 +29,11 @@
 
 .EXAMPLE
    Get-WinEventLogParallel -Hours (14*24) -verbose -debug
+
+.Author
+
+Fredrik Hedlund 
+2026-12-01 
 
 #>
 Function Get-WinEventLogParallel
@@ -244,6 +250,13 @@ Function Get-WinEventLogParallel
 
                    Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Query $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
                    $r = Get-WinEvent -FilterHashtable $q.value -EA STOP
+				   
+				   if( $sw.ElapsedMilliseconds/1000 -ge [double](15*60*60) )
+				   { 
+						
+						write-error	"$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script runtime > 15 minutes ."
+						
+				   }
 
                 }
                 Catch [system.exception]
@@ -412,125 +425,22 @@ Function Get-WinEventLogParallel
 
                 }
 
-            } -ThrottleLimit $ThrottleLimit # Foreach -parallel 
+            } -ThrottleLimit $ThrottleLimit # Foreach -parallel
+
+				if( $sw.ElapsedMilliseconds/1000 -ge [double](15*60*60) )
+				{ 
+						
+						write-error	"$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script runtime > 15 minutes ."
+						
+				}			
 			
 			
 	}
     End
     {
-		
-			# Summary storage 
-			$Summary = @{
-				
-				'DateTime' = $start2
-				'FQDN' = $fqdn
-				
-				'System' = @{
-					
-					'Error' = @{ Count = '0' }
-					'Warning' = @{ Count = '0' }
-					'Information' = @{ Count = '0' }
-					
-				}
-				
-				'Application' = @{
-					
-					'Error' = @{ Count = '0' }
-					'Warning' = @{ Count = '0' }
-					'Information' = @{ Count = '0' }
-					
-				}
-				
-				'Security' = @{
-					
-					Count = '0'
-					
-				}
-				
-			} # Summary
 			
-			# Read latest cliXML --> populate summary witch event count for all event types 
 			
-			@(
-			
-				'SystemError',
-				'ApplicationError',
-				'Security',
-				'SystemWarning',
-				'ApplicationWarning',
-				'SystemInformation',
-				'ApplicationInformation'
-				
-			) | foreach-object -process{
-				
-				$eType = $_
-				$o = Import-cliXML -path (Get-ChildItem -Path $dataDir -File -Filter "*$($eType)*.cliXML" | sort-object creationTime | select-object -expandproperty FullName)  
-				
-					Switch($eType){
-						
-						{$_ -eq 'SystemError'}
-						{
-							
-								$Summary.System.Error.Count = $o.count
-								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
-							
-						}
-						
-						{$_ -eq 'ApplicationError'}
-						{
-							
-								$Summary.Application.Error.Count = $o.count
-								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
-							
-						}
-						
-						{$_ -eq 'Security'}
-						{
-							
-								$Summary.Security.Count = $o.count
-								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
-							
-						}
-						
-						{$_ -eq 'SystemWarning'}
-						{
-							
-								$Summary.System.Warning.Count = $o.count
-								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
-							
-						}
-						
-						{$_ -eq 'ApplicationWarning'}
-						{
-							
-								$Summary.Application.Warning.Count = $o.count
-								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
-							
-						}
-						
-						{$_ -eq 'SystemInformation'}
-						{
-							
-								$Summary.System.Information.Count = $o.count
-								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
-							
-						}
-						
-						{$_ -eq 'ApplicationInformation'}
-						{
-							
-								$Summary.Application.Information.Count = $o.count
-								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
-							
-						}
-						
-					} # Switch
-				 
-				$o = $null 
-				
-			}# Foreach 
-			
-			# Write Summary to JSON file
+			# Read all latest cliXML files, store in nested hashtable, write to summary json file
 			Set-Location $homeDir 
 			. .\Write-SummaryFile.ps1 
 			Write-SummaryFile
@@ -561,7 +471,7 @@ Function Get-WinEventLogParallel
 
 		. .\Write-CsvData.ps1
 
-		Write-CSVdata -Seconds 900 -csvFileName $CsvFullName -Delimiter $CSVDelimiter
+		Write-CSVdata -csvFileName $CsvFullName -Delimiter $CSVDelimiter
 
 		Set-Location $homeDir
 		. .\Test-IsMidnight.ps1
@@ -653,8 +563,7 @@ Function Get-WinEventLogParallel
 			if( $null -eq $oldLogFiles ){
 
 				write-verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) No old log files found ."
-				RETURN
-
+				
 			}
 
 			write-debug "Old log file/s to be removed:"

@@ -1,10 +1,7 @@
 # Compress cliXML files older than $hours hours
 	function Compress-Data {
 
-				[CmdletBinding(
-					SupportsShouldProcess = $true,
-					ConfirmImpact = 'Low'
-				)]
+				[CmdletBinding()]
 
 				PARAM(
 
@@ -23,7 +20,7 @@
 
 				$files = Get-ChildItem -Path $FolderFullName -Filter $filter | Where-Object { $_.CreationTime -le (Get-Date).AddHours(-$Hours) }
 				
-				if ($null -eq $files) {
+				if ($files.count -eq 0) {
 
 					Write-Verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) No files to compress."
 					return
@@ -33,12 +30,7 @@
 				write-debug "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) Files to be compressed:"
 				$files | foreach-object -process{ write-debug $_.fullname }
 						
-
 				$zipFile = Join-Path $ZipDir "$Start3.zip"
-
-				if (-not $PSCmdlet.ShouldProcess($zipFile, 'Create ZIP archive')) {
-					return
-				}
 
 				Add-Type -AssemblyName System.IO.Compression.FileSystem
 

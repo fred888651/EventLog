@@ -6,9 +6,9 @@
 		# read event data from cliXML files, for last $seconds Seconds 
 		# 24*60*60 = 24 h       = 86400 seconds
 		# 15*60    = 15 minutes = 900 seconds		
-		[Parameter(Mandatory=$true)]
-		[ValidateSet( '86400' , '900' )]
-		[uint32]$Seconds ,
+		#[Parameter(Mandatory=$true)]
+		#[ValidateSet( '86400' , '900' )]
+		#[uint32]$Seconds ,
 		
 		# Full path to output CSV file 
 		[Parameter(Mandatory=$true)]
@@ -68,10 +68,9 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 
 		$eType = $_
 
-			Get-ChildItem $dataDir -filter '*.cliXML' | Where-Object{
+			Get-ChildItem $dataDir -File -Filter "*$($eType).cliXML" | Where-Object{
 
-				$_.name -match $eType -AND
-				$_.CreationTime -ge (Get-Date).addSeconds(-$Seconds)
+				$_.Name -MATCH $start2 
 
 			} | ForEach-Object -Process {
 

@@ -22,6 +22,7 @@ function New-EventPieChartSvg {
 		
 		# Csv delimiter
 		[Parameter(Mandatory=$false)]
+		[ValidateSet(",", ";" )]
 		[string]$CsvDelimiter = ','
 
 	)

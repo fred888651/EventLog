@@ -465,7 +465,7 @@ Function Get-WinEventLogParallel
 
 		[string]$CSVDelimiter = ","
 
-		[string]$CsvFullName= $CsvDir + "\" + "welp15m.csv"
+		[string]$CsvFullName= Join-Path $CsvDir 
 
 		Set-Location $homeDir
 
@@ -485,23 +485,11 @@ Function Get-WinEventLogParallel
 		if( Test-IsMidnight )
 		{
 
-			[string]$CsvFullName = $CsvDir + "\" + "welp24h.csv"
+			[string]$CsvFullName = Join-Path $CsvDir + "welp24h.csv"
 			Write-CSVdata -Seconds 86400 -csvFileName $CsvFullName -Delimiter $CSVDelimiter
 
 		}
 
-
-		# Create graph
-
-		if( Test-IsMidnight )
-		{
-
-			Set-Location $homeDir
-			. .\New-EventPieChartSvg.ps1
-			$csvFileName = Join-Path $CsvDir "welp24h.csv" 
-			New-EventPieChartSvg
-
-		}
 		
 		# Top event id, count, providername --> CSV 
 		if( Test-IsMidnight )
@@ -509,7 +497,7 @@ Function Get-WinEventLogParallel
 
 			Set-Location $homeDir
 			. .\Get-Top.ps1
-			Get-Top -InputFolderFullName $dataDir -Seconds (24*60*60) -CsvDelimiter ',' -Filter '*.cliXML' 
+			Get-Top -InputFolderFullName $dataDir -Seconds (24*60*60) -CsvDelimiter $CSVDelimiter -Filter '*.cliXML' 
 
 		}
 
@@ -560,12 +548,6 @@ Function Get-WinEventLogParallel
 			[uint32]$LogHours = 3*7*24 # 3 weeks, expressed in hours
 			$oldLogFiles = get-childitem $logDir -File -filter "*.txt" -EA STOP | where-object{ $_.creationTime -lt (get-date).AddHours(-$LogHours) }
 
-			if( $null -eq $oldLogFiles ){
-
-				write-verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) No old log files found ."
-				
-			}
-
 			write-debug "Old log file/s to be removed:"
 			$oldLogFiles | Foreach-Object -Process{ write-debug "$_.fullname" }
 
@@ -576,7 +558,7 @@ Function Get-WinEventLogParallel
 		}
 		Catch{
 
-			write-verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) Old log files delete failed ."
+			Write-Error "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) Old log files delete failed ."
 			write-error $_
 
 		}
@@ -590,10 +572,11 @@ Function Get-WinEventLogParallel
 
 		}
 
-		# Quit
+		# Quit script 
 
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script executed in $($sw.elapsedMilliseconds) [ms] with $($error.count) error/s ."
-        stop-transcript
-		$sw.stop()
-    }
+        $sw.stop()
+		stop-transcript
+		#clear-history ; Exit 
+	}
 }

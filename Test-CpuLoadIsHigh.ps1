@@ -27,7 +27,12 @@ Function Test-CpuLoadIsHigh{
         Start-Sleep -Milliseconds (Get-Random -Minimum 0 -Maximum 250)
 
     }
-
-    RETURN ( ($cpu | Measure-Object -Average).Average -ge $MaxCpuLoad )
+	
+	[double]$AverageCpuLoad = ($cpu | Measure-Object -Average).Average
+	$cpu.clear() 
+	
+	write-verbose  "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Average Cpu load = '$($AverageCpuLoad)' %"
+	
+    RETURN ($AverageCpuLoad -ge $MaxCpuLoad )
 
 }

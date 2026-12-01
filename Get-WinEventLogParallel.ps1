@@ -113,15 +113,23 @@ Function Get-WinEventLogParallel
 		}
 
 		Set-Location $homeDir
-		. .\Test-UptimeGreaterThan15Minutes.ps1
+		. .\Get-UptimeSeconds.ps1
 		. .\Test-DiskSpaceLow.ps1 
 		. .\Test-CpuLoadIsHigh.ps1
-
-		if( !(Test-UptimeGreaterThan15Minutes) )
+		
+		[double]$MinUptimeSeconds = (15*60*60)
+		
+		if( (Get-UptimeSeconds) -lt $MinUptimeSeconds )
 		{
 
-			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime < 15 minutes ."
+			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime < '$($MinUptimeSeconds)' [seconds] ."
 
+		}
+		else 
+		{
+			
+			Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime >= '$($MinUptimeSeconds)' [seconds] ."
+			
 		}
 		
 		if(Test-DiskSpaceLow)
@@ -200,6 +208,8 @@ Function Get-WinEventLogParallel
 	
 			} # Foreach
 	} # Foreach
+	
+	
 
 	# cliXML FileName
     $start2 = $start.tostring("yyyy-MM-dd_HHmm")
@@ -207,36 +217,6 @@ Function Get-WinEventLogParallel
 	# CSV filename
 	$start3 = $start.tostring("yyyy-MM-dd")
 	
-	# Summary storage 
-	$Summary = @{
-		
-		'DateTime' = $start2
-		'FQDN' = $fqdn
-		
-		'System' = @{
-			
-			'Error' = @{ Count = '0' }
-			'Warning' = @{ Count = '0' }
-			'Information' = @{ Count = '0' }
-			
-		}
-		
-		'Application' = @{
-			
-			'Error' = @{ Count = '0' }
-			'Warning' = @{ Count = '0' }
-			'Information' = @{ Count = '0' }
-			
-		}
-		
-		'Security' = @{
-			
-			Count = '0'
-			
-		}
-		
-	} # Summary
-
 	# Build event log queries
     $query                        = @{}
 
@@ -358,49 +338,49 @@ Function Get-WinEventLogParallel
 							{$_.LogName -eq 'System' -AND $_.level -eq '2'}
 							{
 								
-								$USING:Summary.System.Error.Count = $eventCount 
+								[uint32]$SystemErrorCount = $eventCount 
 								
 							}
 							
 							{$_.LogName -eq 'System' -AND $_.level -eq '3'}
 							{
 								
-								$USING:Summary.System.Warning.Count = $eventCount 
+								[uint32]$SystemWarningCount = $eventCount
 								
 							}
 							
 							{$_.LogName -eq 'System' -AND $_.level -eq '4'}
 							{
 								
-								$USING:Summary.System.Information.Count = $eventCount 
+								[uint32]$SystemInformationCount = $eventCount
 								
 							}
 							
 							{$_.LogName -eq 'Application' -AND $_.level -eq '2'}
 							{
 								
-								$USING:Summary.Application.Error.Count = $eventCount 
+								[uint32]$ApplicationErrorCount = $eventCount
 								
 							}
 							
 							{$_.LogName -eq 'Application' -AND $_.level -eq '3'}
 							{
 								
-								$USING:Summary.Application.Warning.Count = $eventCount 
+								[uint32]$ApplicationWarningCount = $eventCount 
 								
 							}
 							
 							{$_.LogName -eq 'Application' -AND $_.level -eq '4'}
 							{
 								
-								$USING:Summary.Application.Information.Count = $eventCount 
+								[uint32]$ApplicationInformationCount = $eventCount  
 								
 							}
 							
 							{$_.LogName -eq 'Security'}
 							{
 								
-								$USING:Summary.Security.Count = $eventCount 
+								[uint32]$SecurityCount = $eventCount 
 								
 							}
 							
@@ -435,15 +415,126 @@ Function Get-WinEventLogParallel
             } -ThrottleLimit $ThrottleLimit # Foreach -parallel 
 			
 			
+	}
+    End
+    {
+		
+			# Summary storage 
+			$Summary = @{
+				
+				'DateTime' = $start2
+				'FQDN' = $fqdn
+				
+				'System' = @{
+					
+					'Error' = @{ Count = '0' }
+					'Warning' = @{ Count = '0' }
+					'Information' = @{ Count = '0' }
+					
+				}
+				
+				'Application' = @{
+					
+					'Error' = @{ Count = '0' }
+					'Warning' = @{ Count = '0' }
+					'Information' = @{ Count = '0' }
+					
+				}
+				
+				'Security' = @{
+					
+					Count = '0'
+					
+				}
+				
+			} # Summary
+			
+			# Read latest cliXML --> populate summary witch event count for all event types 
+			
+			@(
+			
+				'SystemError',
+				'ApplicationError',
+				'Security',
+				'SystemWarning',
+				'ApplicationWarning',
+				'SystemInformation',
+				'ApplicationInformation'
+				
+			) | foreach-object -process{
+				
+				$eType = $_
+				$o = Import-cliXML -path (Get-ChildItem -Path $dataDir -File -Filter "*$($eType)*.cliXML" | sort-object creationTime | select-object -expandproperty FullName)  
+				
+					Switch($eType){
+						
+						{$_ -eq 'SystemError'}
+						{
+							
+								$Summary.System.Error.Count = $o.count
+								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
+							
+						}
+						
+						{$_ -eq 'ApplicationError'}
+						{
+							
+								$Summary.Application.Error.Count = $o.count
+								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
+							
+						}
+						
+						{$_ -eq 'Security'}
+						{
+							
+								$Summary.Security.Count = $o.count
+								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
+							
+						}
+						
+						{$_ -eq 'SystemWarning'}
+						{
+							
+								$Summary.System.Warning.Count = $o.count
+								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
+							
+						}
+						
+						{$_ -eq 'ApplicationWarning'}
+						{
+							
+								$Summary.Application.Warning.Count = $o.count
+								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
+							
+						}
+						
+						{$_ -eq 'SystemInformation'}
+						{
+							
+								$Summary.System.Information.Count = $o.count
+								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
+							
+						}
+						
+						{$_ -eq 'ApplicationInformation'}
+						{
+							
+								$Summary.Application.Information.Count = $o.count
+								write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($o.count)' ."
+							
+						}
+						
+					} # Switch
+				 
+				$o = $null 
+				
+			}# Foreach 
+			
 			# Write Summary to JSON file
 			Set-Location $homeDir 
 			. .\Write-SummaryFile.ps1 
 			Write-SummaryFile
-			
-	}
-    End
-    {
-
+		
 		# Remove no events found exception, why is this a terminating exception?
 		# Non critical for this project, remove from $error variable
 		For($i=$error.count ; $i -gt 0 ; $i--){

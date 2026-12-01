@@ -13,7 +13,7 @@ If( !($mm % 15 -eq 0) )
     If( $mm -ge '0'  -AND $mm -lt '15' ) { [string]$mm = "00"  }
     If( $mm -ge '15' -AND $mm -lt '30' ) { [string]$mm = "15"  }
     If( $mm -ge '30' -AND $mm -lt '45' ) { [string]$mm = "30"  }
-    If( $mm -ge '45' -AND $mm -lt '59' ) { [string]$mm = "45"  }
+    If( $mm -ge '45' -AND $mm -le '59' ) { [string]$mm = "45"  }
 
 }
 

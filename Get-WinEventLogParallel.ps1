@@ -68,7 +68,7 @@ Function Get-WinEventLogParallel
 		Set-Location $homeDir
 		. .\Get-DateTimeFQDN.ps1
 
-		$logDir   = $homeDir + "\" + "Log"
+		$logDir   = join-path $homeDir "Log"
 		
 			@(
 
@@ -140,10 +140,10 @@ Function Get-WinEventLogParallel
 
 		# Create folder, if not exist
 
-		$dataDir  = $homeDir + "\" + "cliXML"
-		$CsvDir   = $homeDir + "\" + "CSV"
-		$GraphDir = $homeDir + "\" + "Graph"
-		$zipDir   = $dataDir + "\" + "Archive"
+		$dataDir  = join-path $homeDir "cliXML"
+		$CsvDir   = join-path $homeDir "CSV"
+		$GraphDir = join-path $homeDir "Graph"
+		$zipDir   = join-path $dataDir "Archive"
 
 			@(
 
@@ -391,6 +391,7 @@ Function Get-WinEventLogParallel
 
 			Set-Location $homeDir
 			. .\New-EventPieChartSvg.ps1
+			$csvFileName = Join-Path $CsvDir "welp24h.csv" 
 			New-EventPieChartSvg
 
 		}

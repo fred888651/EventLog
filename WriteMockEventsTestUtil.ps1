@@ -21,7 +21,7 @@ $rndA = (get-random -Minimum 0 -Maximum 1000) -bor (get-random -Minimum 0 -Maxim
 $rndS = (get-random -Minimum 0 -Maximum 1000) -bor (get-random -Minimum 0 -Maximum 1000) % 7 
 $Message="TEST MOCK MESSAGE - PLEASE IGNORE"
 
-    For($i=1 ; $i -le 5000;$i++ ){
+    For($i=1 ; $i -le 86400 ;$i++ ){
 
         $Lo="Application" 
         $Pr="$($rndA)_TestmockApplication" 
@@ -29,7 +29,7 @@ $Message="TEST MOCK MESSAGE - PLEASE IGNORE"
         $IDD=(get-random -min 2 -max 10)
 
         Write-EventLogMessage -LogName $Lo -ProviderName $Pr -ID $IDD -Level $le -Message $Message -Verbose
-        start-sleep -Milliseconds (Get-Random -Minimum 3000 -Maximum 7000)
+        start-sleep -Milliseconds (Get-Random -Minimum 500 -Maximum 5000)
 
         $Lo="System" 
         $Pr="$($rndS)_TestmockSystem"
@@ -37,7 +37,7 @@ $Message="TEST MOCK MESSAGE - PLEASE IGNORE"
         $IDD=(get-random -min 2 -max 10)
 
         Write-EventLogMessage -LogName $Lo -ProviderName $Pr -ID $IDD -Level $le -Message $Message -Verbose
-        start-sleep -Milliseconds (Get-Random -Minimum 3000 -Maximum 7000)
+        start-sleep -Milliseconds (Get-Random -Minimum 500 -Maximum 5000)
 
     }#For 
 

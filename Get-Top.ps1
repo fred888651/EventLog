@@ -101,41 +101,79 @@ Function Get-Top{
 
 Function Get-TopID{
     
-    if($r.count -eq 0){ RETURN "NULL" }
-
-    [uint16]$first = 1
+	[CmdletBinding()]
+	PARAM(  
+	
+		[Parameter(Mandatory=$false)]
+		[ValidateRange(1,3)]
+		[uint16]$First = 1
+		
+	)
     
+	if($r.count -eq 0){ 
+	
+		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found in '$($type)' ."
+		RETURN "NULL" 
+	
+	}
+
     RETURN [string]($r | Group-Object -Property Id | Sort-Object count -Descending | Select-Object -First $first).Name
 
 }
 
 Function Get-TopCount{
     
-    if($r.count -eq 0){ RETURN "NULL" }
+	[CmdletBinding()]
+	PARAM(  
+	
+		[Parameter(Mandatory=$false)]
+		[ValidateRange(1,3)]
+		[uint16]$First = 1
+		
+	)
+	
+    if($r.count -eq 0){ 
+	
+		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found in '$($type)' ."
+		RETURN "NULL" 
+	
+	}
 
-    [uint16]$first = 1
     RETURN [string]($r | Group-Object -Property Id | Sort-Object count -Descending | Select-Object -First $first).Count
 
 }
 
 Function Get-TopProviderName{
-PARAM(
 
-[Parameter(Mandatory=$true)]
-[string]$Id
+[CmdletBinding()]
+	PARAM(  
+	
+		[Parameter(Mandatory=$false)]
+		[ValidateRange(1,3)]
+		[uint16]$First = 1,
+		
+		[Parameter(Mandatory=$true)]
+		[string]$Id # = (Get-TopId)
 
-)
+	)
 
-if($r.count -eq 0){ RETURN "NULL" }
+if($r.count -eq 0){ 
+	
+		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found in '$($type)' ."
+		RETURN "NULL" 
+	
+	}
 
-[uint16]$first = 1
+
 RETURN [string]($r | Where-Object{ $_.id -eq $id } | Group-Object -Property ProviderName | select-object -first $first).Name
 
 }
 
 Function Set-Top{
+	
+    [CmdletBinding()]
     
-    PARAM(
+	PARAM(
 
     [Parameter(Mandatory=$false)]
     [ValidateSet("SystemError", "ApplicationError", "Security")]
@@ -252,7 +290,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
     $csvHeader += "$($d)"
     $csvHeader += "ApplicationErrorTopId$($d)ApplicationErrorTopCount$($d)ApplicationErrorTopProviderName"
     $csvHeader += "$($d)"
-    $csvHeader += "SecurityTopId$($d)SecurityTopCount$($d)SecurityTopProviderName"
+    $csvHeader += "SecurityTopId$($d)SecurityTopId$($d)SecurityTopCount"
 
     [string]$csvHeader = "$csvHeader".Replace(' ','')    
 

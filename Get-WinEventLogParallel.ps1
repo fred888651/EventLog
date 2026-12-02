@@ -42,17 +42,10 @@ Function Get-WinEventLogParallel
 
     PARAM
     (
-        # Home folder for script, and artefacts like .cliXML files etc
+        
+		# Home folder for script, and artefacts like .cliXML files etc
         [Parameter(Mandatory=$false)]
         [string]$homeDir = "FileSystem::$env:SYSTEMDRIVE\SCRIPTS\$($myInvocation.myCommand.name)" ,
-
-        # Require computername to BEGIN with
-        [Parameter(Mandatory=$false)]
-        [string]$computerNameStartWith = "",
-
-		# How many hours to keep cliXML files, before compressing them
-        [Parameter(Mandatory=$false)]
-        [uint32]$Hours = (14*24),
 
 		# Number of CPU cores to use
         [Parameter(Mandatory=$false)]
@@ -74,40 +67,23 @@ Function Get-WinEventLogParallel
 		Set-Location $homeDir
 		. .\Get-DateTimeFQDN.ps1
 
-		$logDir   = join-path $homeDir "Log"
-		
-			@(
-
-				$logDir
-
-			) | foreach-object -process{
-
-				if( !(Test-Path $_ -IsValid) )
-				{
-
-					Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Path is not valid '$($_)' ."
-					RETURN
-
-				}
-
-				if( !(Test-Path $_ -PathType Container) )
-				{
-
-					New-Item $_ -ItemType Container | Out-Null
-					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) New folder created '$($_)' ."
-
-				}
-
-			} #Foreach
-
 		# Start log file
 		# WORKAROUND: Remove FileSystem:: from $logDir (powershell 7.6.10) so start-transcript do not throw error
-		$logDir = $logDir.replace("FileSystem::","")
-		Start-Transcript -OutputDirectory $logDir
+		$logDir2 = $logDir.replace("FileSystem::","")
+		Start-Transcript -OutputDirectory $logDir2
 		
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script start ."
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Cpu cores: '$($throttleLimit)' ."
 		
+		# Cmd-Let Get-WinEvent only available in windows OS. 
+		if( !($IsWindows) )
+		{
+
+			Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Cmd-Let Get-WinEvent only available in Microsoft Windows. Sorry. Bye."
+			Stop-Transcript 
+			RETURN 
+			
+		}
 
 		if( $ThrottleLimit -lt 1 )
 		{
@@ -120,8 +96,7 @@ Function Get-WinEventLogParallel
 
 		Set-Location $homeDir
 		. .\Get-UptimeSeconds.ps1
-		. .\Test-DiskSpaceLow.ps1 
-		. .\Test-CpuLoadIsHigh.ps1
+		
 		
 		[double]$MinUptimeSeconds = (15*60*60)
 		
@@ -138,56 +113,6 @@ Function Get-WinEventLogParallel
 			
 		}
 		
-		if(Test-DiskSpaceLow)
-		{
-
-			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Disk free space low ."
-
-		}
-		
-		if(Test-CpuLoadIsHigh)
-		{
-
-			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) High Cpu Load ."
-
-		}
-
-		# Create folder, if not exist
-
-		$dataDir    = join-path $homeDir "cliXML"
-		$CsvDir     = join-path $homeDir "CSV"
-		$GraphDir   = join-path $homeDir "Graph"
-		$zipDir     = join-path $dataDir "Archive"
-		$SummaryDir = join-path $homeDir "Summary"
-
-			@(
-
-				$dataDir,
-				$zipDir,
-				$logDir,
-				$GraphDir,
-				$CsvDir,
-				$SummaryDir
-
-			) | foreach-object -process{
-
-				if( !(Test-Path $_ -IsValid) )
-				{
-
-					Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Path is not valid '$($_)' ."
-					RETURN
-
-				}
-
-				if( !(Test-Path $_ -PathType Container) )
-				{
-
-					New-Item $_ -ItemType Container | Out-Null
-					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) New folder created '$($_)' ."
-
-				}
-
-			} #Foreach
 
     }
     Process
@@ -250,14 +175,7 @@ Function Get-WinEventLogParallel
 
                    Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Query $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
                    $r = Get-WinEvent -FilterHashtable $q.value -EA STOP
-				   
-				   if( $sw.ElapsedMilliseconds/1000 -ge [double](15*60*60) )
-				   { 
-						
-						write-error	"$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script runtime > 15 minutes ."
-						
-				   }
-
+				 
                 }
                 Catch [system.exception]
                 {
@@ -427,17 +345,16 @@ Function Get-WinEventLogParallel
 
             } -ThrottleLimit $ThrottleLimit # Foreach -parallel
 
-				if( $sw.ElapsedMilliseconds/1000 -ge [double](15*60*60) )
-				{ 
-						
-						write-error	"$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script runtime > 15 minutes ."
-						
-				}			
-			
-			
 	}
     End
     {
+			
+			
+			if( $sw.ElapsedMilliseconds/1000 -ge [double](15*60*60) ){ 
+						
+				write-error	"$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script runtime > 15 minutes ."
+						
+			}
 			
 			
 			# Read all latest cliXML files, store in nested hashtable, write to summary json file
@@ -459,124 +376,13 @@ Function Get-WinEventLogParallel
 
 		}
 
-		# Generate 2 CSV files, every midnight + every run (15 minutes)
-
-		# Generate CSV every run (every 15 miutes)
-
-		[string]$CSVDelimiter = ","
-
-		[string]$CsvFullName= Join-Path $CsvDir 
-
-		Set-Location $homeDir
-
-		. .\Write-CsvData.ps1
-
-		Write-CSVdata -csvFileName $CsvFullName -Delimiter $CSVDelimiter
-
-		Set-Location $homeDir
-		. .\Test-IsMidnight.ps1
-		# . .\Test-IsEndOfWorkday.ps1
-		# . .\Test-IsStartOfWorkday.ps1
-		# . .\Test-IsLunch.ps1
-		# . .\Test-IsWeekend.ps1
-
-		# Read last 24 hours cliXML files, write append count for all event types to CSV
-
-		if( Test-IsMidnight )
-		{
-
-			[string]$CsvFullName = Join-Path $CsvDir + "welp24h.csv"
-			Write-CSVdata -Seconds 86400 -csvFileName $CsvFullName -Delimiter $CSVDelimiter
-
-		}
-
 		
-		# Top event id, count, providername --> CSV 
-		if( Test-IsMidnight )
-		{
-
-			Set-Location $homeDir
-			. .\Get-Top.ps1
-			Get-Top -InputFolderFullName $dataDir -Seconds (24*60*60) -CsvDelimiter $CSVDelimiter -Filter '*.cliXML' 
-
-		}
-
-		# Manage old .cliXML files, every midnight
-
-
-		if( Test-IsMidnight	)
-		{
-
-			Set-Location $homeDir 
-			
-			# cliXML --> zip
-			. .\Compress-Data.ps1
-				
-			# cliXML 
-			. .\Delete-OldData.ps1
-
-			# zip
-			. .\Delete-OldArchive.ps1
-
-			[uint16]$oldHours = 14*24
-			
-			Compress-Data -Hours $oldHours 
-			
-			Delete-OldData -Hours $oldHours 
-			
-			# $factor x $oldhours 
-			Delete-OldArchive -Hours $oldHours -Factor 2
-			
-		}
-
-
-		# Create SVG graph (pie chart - event log distribution)
-		If( Test-IsMidnight )
-		{
-
-			set-location $homeDir
-			. .\New-EventPieChartSvg.ps1
-			New-EventPieChartSvg
-
-		}
-
-
-		# Remove log files older than $logHours hours
-
-		Try{
-
-			[uint32]$LogHours = 3*7*24 # 3 weeks, expressed in hours
-			$oldLogFiles = get-childitem $logDir -File -filter "*.txt" -EA STOP | where-object{ $_.creationTime -lt (get-date).AddHours(-$LogHours) }
-
-			write-debug "Old log file/s to be removed:"
-			$oldLogFiles | Foreach-Object -Process{ write-debug "$_.fullname" }
-
-			$oldLogFiles | Remove-Item -Force -Confirm:$false -EA STOP
-
-			write-verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) Old log files successfully removed ."
-
-		}
-		Catch{
-
-			Write-Error "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) Old log files delete failed ."
-			write-error $_
-
-		}
-		finally{
-
-			If( !($null -eq $oldLogFiles) ){
-
-				$oldLogFiles.clear()
-
-			}
-
-		}
-
 		# Quit script 
 
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script executed in $($sw.elapsedMilliseconds) [ms] with $($error.count) error/s ."
         $sw.stop()
 		stop-transcript
 		#clear-history ; Exit 
+		
 	}
 }

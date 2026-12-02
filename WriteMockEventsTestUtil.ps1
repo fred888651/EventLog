@@ -29,7 +29,7 @@ $Message="TEST MOCK MESSAGE - PLEASE IGNORE"
         $IDD=(get-random -min 2 -max 10)
 
         Write-EventLogMessage -LogName $Lo -ProviderName $Pr -ID $IDD -Level $le -Message $Message -Verbose
-        start-sleep -Milliseconds (Get-Random -Minimum 500 -Maximum 5000)
+        start-sleep -Milliseconds (Get-Random -Minimum 3000 -Maximum 10000)
 
         $Lo="System" 
         $Pr="$($rndS)_TestmockSystem"
@@ -37,7 +37,7 @@ $Message="TEST MOCK MESSAGE - PLEASE IGNORE"
         $IDD=(get-random -min 2 -max 10)
 
         Write-EventLogMessage -LogName $Lo -ProviderName $Pr -ID $IDD -Level $le -Message $Message -Verbose
-        start-sleep -Milliseconds (Get-Random -Minimum 500 -Maximum 5000)
+        start-sleep -Milliseconds (Get-Random -Minimum 3000 -Maximum 10000)
 
     }#For 
 

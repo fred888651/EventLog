@@ -1,11 +1,6 @@
 $homeDir = "$env:SYSTEMDRIVE\SCRIPTS\Get-WinEventLogParallel"
 Set-Location $homeDir 
-
 . .\Get-DateTimeFQDN.ps1
-. .\Test-IsAdministrator.ps1
-. .\Test-DiskSpaceLow.ps1 
-. .\Test-CpuLoadIsHigh.ps1
-. .\Test-DiskSpaceLow.ps1 
 
 # Create folder, if not exist
 
@@ -46,6 +41,13 @@ Set-Location $homeDir
 			} #Foreach
 
         
+
+. .\Test-IsAdministrator.ps1
+. .\Test-DiskSpaceLow.ps1 
+. .\Test-CpuLoadIsHigh.ps1
+. .\Test-DiskSpaceLow.ps1 
+		
+		
 		# Require admin
 		If( !(Test-IsAdministrator) )
 		{
@@ -91,12 +93,13 @@ Get-WinEventLogParallel -verbose -debug
 
 		[string]$CSVDelimiter = ","
 
-		[string]$CsvFullName= Join-Path $CsvDir 
+		[string]$CsvFullName= Join-Path $CsvDir "welp15min.csv"
 
 		Set-Location $homeDir
 
 		. .\Write-CsvData.ps1
-
+		
+		[string]$CsvFullName = Join-Path $CsvDir + "welp15m.csv"
 		Write-CSVdata -csvFileName $CsvFullName -Delimiter $CSVDelimiter
 
 		Set-Location $homeDir
@@ -123,6 +126,7 @@ Get-WinEventLogParallel -verbose -debug
 
 			Set-Location $homeDir
 			. .\Get-Top.ps1
+			
 			Get-Top -InputFolderFullName $dataDir -Seconds (24*60*60) -CsvDelimiter $CSVDelimiter -Filter '*.cliXML' 
 
 		}
@@ -136,13 +140,13 @@ Get-WinEventLogParallel -verbose -debug
 			Set-Location $homeDir 
 			
 			# cliXML --> zip
-			. .\Compress-Data.ps1
+			#. .\Compress-Data.ps1
 				
 			# cliXML 
-			. .\Delete-OldData.ps1
+			#. .\Delete-OldData.ps1
 
 			# zip
-			. .\Delete-OldArchive.ps1
+			#. .\Delete-OldArchive.ps1
 
 			[uint16]$oldHours = 14*24
 			
@@ -157,15 +161,33 @@ Get-WinEventLogParallel -verbose -debug
 
 
 		# Create SVG graph (pie chart - event log distribution)
-		If( Test-IsMidnight ){
+		#If( Test-IsMidnight ){
 
 			set-location $homeDir
 			. .\New-EventPieChartSvg.ps1
-			New-EventPieChartSvg
+			
+			$csvFileName = join-path $CSVDir "welp24h.csv" 
+			New-EventPieChartSvg -CsvPath $csvFileName
 
-		}
+		#}
 
-
+		# Read CSV, last $seconds seconds, write median to CSV 
+		Set-Location $homeDir
+		. .\Write-Median.ps1 
+		Write-Median.ps1 
+		
+		# Read CSV, last $seconds seconds, write standard deviation (sample) to CSV 
+		Set-Location $homeDir
+		. .\Write-StandardDeviation.ps1 
+		Write-StandardDeviation.ps1 
+		
+		# Read all latest cliXML files, write json file
+		Set-Location $homeDir 
+		. .\Write-SummaryFile.ps1 
+		Write-SummaryFile
+		
+		
+		
 		# Remove log files older than $logHours hours
 
 		Try{
@@ -178,12 +200,12 @@ Get-WinEventLogParallel -verbose -debug
 
 			$oldLogFiles | Remove-Item -Force -Confirm:$false -EA STOP
 
-			write-verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) Old log files successfully removed ."
+			write-verbose "Old log files successfully removed ."
 
 		}
 		Catch{
 
-			Write-Error "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand.Name) Old log files delete failed ."
+			Write-Error "Old log files delete failed ."
 			write-error $_
 
 		}

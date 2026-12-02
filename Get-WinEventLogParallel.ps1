@@ -356,12 +356,6 @@ Function Get-WinEventLogParallel
 						
 			}
 			
-			
-			# Read all latest cliXML files, store in nested hashtable, write to summary json file
-			Set-Location $homeDir 
-			. .\Write-SummaryFile.ps1 
-			Write-SummaryFile
-		
 		# Remove no events found exception, why is this a terminating exception?
 		# Non critical for this project, remove from $error variable
 		For($i=$error.count ; $i -gt 0 ; $i--){

@@ -68,7 +68,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 
 		$eType = $_
 
-			Get-ChildItem $dataDir -File -Filter "*$($eType).cliXML" | Where-Object{
+			Get-ChildItem $dataDir -File -Filter "$($eType)*.cliXML" | Where-Object{
 
 				$_.CreationTime -ge (Get-Date).AddSeconds(-$Seconds)
 

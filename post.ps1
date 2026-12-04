@@ -84,20 +84,26 @@ Set-Location $homeDir
 		
 		# Graph every run (15 minutes)
 		
-		set-location $homeDir
-		. .\New-EventPieChartSvg.ps1
+		if($CsvHasEnoughData)
+		{
+		
+			set-location $homeDir
+			. .\New-EventPieChartSvg.ps1
 
-		$csvFileName = join-path $CsvDir "welp15m.CSV"
-		$SvgPath     = join-path $graphDir "$($start3).SVG"
-			
-		New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter 
+			$csvFileName = join-path $CsvDir "welp15m.CSV"
+			$SvgPath     = join-path $graphDir "$($start2).SVG"
+				
+			New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter 
+		
+		}
+		
 		
 		# Graph every midnight (24 hours)
 		if(Test-IsMidnight -AND $CsvHasEnoughData)
 		{
 			
 			$csvFileName = join-path $CsvDir "welp24h.CSV"
-			$SvgPath     = join-path $graphDir "$($start2).SVG"
+			$SvgPath     = join-path $graphDir "$($start3).SVG"
 			
 			New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter
 			

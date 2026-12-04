@@ -65,9 +65,7 @@ function New-EventPieChartSvg {
 
     $headerLine = $lines[0]
 
-    $lastLine = $lines |
-        Where-Object { $_.Trim() } |
-        Select-Object -Last 1
+    $lastLine = $lines | Where-Object { $_.Trim() } | Select-Object -Last 1
 	
 	[string]$d = $CsvDelimiter
 	
@@ -248,10 +246,14 @@ text{
 		)
 	
 	}
+	Catch [System.UnauthorizedAccessException]{
+		
+		Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Failed write to $SvgFileName ."
+		Get-Acl $SvgFileName | select-object Path,Owner,Access,Sddl | ConvertTo-Json -Depth 3 | Write-Debug 
+		
+	}
 	Catch{
 		
-		write-error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Failed write to $SvgFileName ."
-		get-acl $SvgFileName | select path,owner,access,sddl | convertto-json | write-error 
 		Write-Error $_
 		
 	}

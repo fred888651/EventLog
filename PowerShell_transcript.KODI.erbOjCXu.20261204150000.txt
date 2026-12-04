@@ -1,0 +1,913 @@
+**********************
+PowerShell transcript start
+Start time: 20261204150000
+Username: WORKGROUP\KODI$
+RunAs User: WORKGROUP\KODI$
+Configuration Name: 
+Machine: KODI (Microsoft Windows NT 10.0.19045.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -NonInteractive -NoLogo -File C:\SCRIPTS\Get-WinEventLogParallel\Start.ps1
+Process ID: 18796
+PSVersion: 7.6.10
+PSEdition: Core
+GitCommitId: 7.6.10
+OS: Microsoft Windows 10.0.19045
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.4
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is C:\SCRIPTS\Get-WinEventLogParallel\Log\PowerShell_transcript.KODI.erbOjCXu.20261204150000.txt
+VERBOSE: 2026-12-04T15:00:00.9547279+01:00 KODI Set-PSScriptBlockLogging Value successfully set to Registry::HKLM\SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging == 1 .
+VERBOSE: Perform operation 'Enumerate CimInstances' with following parameters, ''namespaceName' = root\cimv2,'className' = win32_processor'.
+VERBOSE: Operation 'Enumerate CimInstances' complete.
+VERBOSE: 2026-12-04T15:00:02.4843341+01:00 KODI Test-CpuLoadIsHigh 29 %
+VERBOSE: Perform operation 'Enumerate CimInstances' with following parameters, ''namespaceName' = root\cimv2,'className' = win32_processor'.
+VERBOSE: Operation 'Enumerate CimInstances' complete.
+VERBOSE: 2026-12-04T15:00:03.6735109+01:00 KODI Test-CpuLoadIsHigh 36 %
+VERBOSE: Perform operation 'Enumerate CimInstances' with following parameters, ''namespaceName' = root\cimv2,'className' = win32_processor'.
+VERBOSE: Operation 'Enumerate CimInstances' complete.
+VERBOSE: 2026-12-04T15:00:04.9892196+01:00 KODI Test-CpuLoadIsHigh 17 %
+VERBOSE: 2026-12-04T15:00:05.1070562+01:00 KODI Test-CpuLoadIsHigh Average Cpu load = '27.3333333333333' %
+VERBOSE: Perform operation 'Query CimInstances' with following parameters, ''namespaceName' = root\cimv2,'queryExpression' = SELECT * FROM Win32_LogicalDisk WHERE drivetype=3,'queryDialect' = WQL'.
+VERBOSE: Operation 'Query CimInstances' complete.
+WARNING: 2026-12-04T15:00:05.1607799+01:00 KODI Test-DiskSpaceLow Division by zero .
+WARNING: 2026-12-04T15:00:06.4082424+01:00 KODI Start.ps1 This task already running .
+VERBOSE: 2026-12-04T15:00:06.4754774+01:00 KODI Get-WinEventLogParallel Script start .
+VERBOSE: 2026-12-04T15:00:06.4769053+01:00 KODI Get-WinEventLogParallel Cpu cores: '2' .
+VERBOSE: Perform operation 'Enumerate CimInstances' with following parameters, ''namespaceName' = root\cimv2,'className' = Win32_OperatingSystem'.
+VERBOSE: Operation 'Enumerate CimInstances' complete.
+VERBOSE: 2026-12-04T15:00:06.5626657+01:00 KODI Get-UptimeSeconds Uptime '25247.9959072' [sec] .
+VERBOSE: Perform operation 'Enumerate CimInstances' with following parameters, ''namespaceName' = root\cimv2,'className' = Win32_OperatingSystem'.
+VERBOSE: Operation 'Enumerate CimInstances' complete.
+WARNING: 2026-12-04T15:00:06.6286414+01:00 KODI Get-WinEventLogParallel Uptime < '54000' [seconds] .
+VERBOSE: 2026-12-04T15:00:06.6557357+01:00 KODI Get-WinEventLogParallel [
+  "fe80::d374:a909:740:9f7c%44",
+  "fe80::c33:fff9:44da:5aba%40",
+  "192.168.0.22",
+  "172.25.224.1",
+  "172.29.112.1"
+] .
+VERBOSE: Circular 20971520 54379 System
+VERBOSE: Circular 20971520 20187 Application
+VERBOSE: Circular 20971520 35135 Security
+VERBOSE: 2026-12-04T15:00:08.3396704+01:00 KODI Get-WinEventLogParallel Script executed in 1870 [ms] with 0 error/s .
+VERBOSE: 2026-12-04T15:00:08.4672478+01:00 KODI Write-CSVdata '{
+  "ApplicationWarning": 0,
+  "Security": 0,
+  "SystemInformation": 0,
+  "SystemWarning": 0,
+  "ApplicationError": 0,
+  "ApplicationInformation": 0,
+  "SystemError": 0
+}'
+VERBOSE: 2026-12-04T15:00:08.4827652+01:00 KODI Write-CSVdata '2026-12-04_1445,0,0,0,0,0,0,0'
+VERBOSE: 2026-12-04T15:00:08.4847649+01:00 KODI Write-CSVdata Csv data: '2026-12-04_1445,0,0,0,0,0,0,0'
+VERBOSE: 2026-12-04T15:00:08.4943653+01:00 KODI Write-CSVdata Csv data appended to CSV file 'C:\SCRIPTS\Get-WinEventLogParallel\CSV\welp15m.csv'
+DEBUG: 2026-12-04T15:00:08.5160382+01:00 KODI Test-IsMidnight == false .
+VERBOSE: 2026-12-04T15:00:08.5231613+01:00 KODI post.ps1 CSV has enough data == True .
+DEBUG: 2026-12-04T15:00:08.5424543+01:00 KODI Test-IsMidnight == false .
+VERBOSE: 2026-12-04T15:00:08.6247008+01:00 KODI New-EventPieChartSvg CSV input file full name: 'C:\SCRIPTS\Get-WinEventLogParallel\CSV\welp15m.CSV' .
+VERBOSE: 2026-12-04T15:00:08.6265983+01:00 KODI New-EventPieChartSvg Graph output file full name: 'C:\SCRIPTS\Get-WinEventLogParallel\Graph\2026-12-04.SVG' .
+VERBOSE: 2026-12-04T15:00:08.6710980+01:00 KODI New-EventPieChartSvg Width x Height: 2560 x  [pixels] .
+Write-Error: C:\SCRIPTS\Get-WinEventLogParallel\post.ps1:93
+Line |
+  93 |          New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath  …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | 2026-12-04T15:00:08.6893493+01:00 KODI New-EventPieChartSvg Failed write to C:\SCRIPTS\Get-WinEventLogParallel\Graph\2026-12-04.SVG .
+New-EventPieChartSvg: C:\SCRIPTS\Get-WinEventLogParallel\post.ps1:93
+Line |
+  93 |          New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath  …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | 2026-12-04T15:00:08.6893493+01:00 KODI New-EventPieChartSvg Failed write to
+     | C:\SCRIPTS\Get-WinEventLogParallel\Graph\2026-12-04.SVG .
+
+WARNING: Resulting JSON is truncated as serialization has exceeded the set depth of 2.
+Write-Error: C:\SCRIPTS\Get-WinEventLogParallel\post.ps1:93
+Line |
+  93 |          New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath  …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | {   "Path": "Microsoft.PowerShell.Core\\FileSystem::C:\\SCRIPTS\\Get-WinEventLogParallel\\Graph\\2026-12-04.SVG",   "Owner": "NT instans\\SYSTEM",   "Access": [     {       "FileSystemRights": 2032127,       "AccessControlType": 0,       "IdentityReference": "BUILTIN\\Administratörer",       "IsInherited": true,       "InheritanceFlags": 0,       "PropagationFlags": 0     },     {       "FileSystemRights": 268435456,       "AccessControlType": 0,       "IdentityReference": "BUILTIN\\Administratörer",       "IsInherited": true,       "InheritanceFlags": 3,       "PropagationFlags": 2     },     {       "FileSystemRights": 2032127,       "AccessControlType": 0,       "IdentityReference": "NT instans\\SYSTEM",       "IsInherited": true,       "InheritanceFlags": 0,       "PropagationFlags": 0     },     {       "FileSystemRights": 268435456,       "AccessControlType": 0,       "IdentityReference": "NT instans\\SYSTEM",       "IsInherited": true,       "InheritanceFlags": 3,       "PropagationFlags": 2     },     {       "FileSystemRights": 1245631,       "AccessControlType": 0,       "IdentityReference": "NT instans\\Autentiserade användare",       "IsInherited": true,       "InheritanceFlags": 0,       "PropagationFlags": 0     },     {       "FileSystemRights": -536805376,       "AccessControlType": 0,       "IdentityReference": "NT instans\\Autentiserade användare",       "IsInherited": true,       "InheritanceFlags": 3,       "PropagationFlags": 2     },     {       "FileSystemRights": 1179817,       "AccessControlType": 0,       "IdentityReference": "BUILTIN\\Användare",       "IsInherited": true,       "InheritanceFlags": 0,       "PropagationFlags": 0     },     {       "FileSystemRights": -1610612736,       "AccessControlType": 0,       "IdentityReference": "BUILTIN\\Användare",       "IsInherited": true,       "InheritanceFlags": 3,       "PropagationFlags": 2     }   ],   "Sddl": "O:SYG:SYD:AI(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)" }
+New-EventPieChartSvg: C:\SCRIPTS\Get-WinEventLogParallel\post.ps1:93
+Line |
+  93 |          New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath  …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | {   "Path":
+     | "Microsoft.PowerShell.Core\\FileSystem::C:\\SCRIPTS\\Get-WinEventLogParallel\\Graph\\2026-12-04.SVG",   "Owner":
+     | "NT instans\\SYSTEM",   "Access": [     {       "FileSystemRights": 2032127,       "AccessControlType": 0,      
+     | "IdentityReference": "BUILTIN\\Administratörer",       "IsInherited": true,       "InheritanceFlags": 0,      
+     | "PropagationFlags": 0     },     {       "FileSystemRights": 268435456,       "AccessControlType": 0,      
+     | "IdentityReference": "BUILTIN\\Administratörer",       "IsInherited": true,       "InheritanceFlags": 3,      
+     | "PropagationFlags": 2     },     {       "FileSystemRights": 2032127,       "AccessControlType": 0,      
+     | "IdentityReference": "NT instans\\SYSTEM",       "IsInherited": true,       "InheritanceFlags": 0,      
+     | "PropagationFlags": 0     },     {       "FileSystemRights": 268435456,       "AccessControlType": 0,      
+     | "IdentityReference": "NT instans\\SYSTEM",       "IsInherited": true,       "InheritanceFlags": 3,      
+     | "PropagationFlags": 2     },     {       "FileSystemRights": 1245631,       "AccessControlType": 0,      
+     | "IdentityReference": "NT instans\\Autentiserade användare",       "IsInherited": true,       "InheritanceFlags":
+     | 0,       "PropagationFlags": 0     },     {       "FileSystemRights": -536805376,       "AccessControlType": 0, 
+     | "IdentityReference": "NT instans\\Autentiserade användare",       "IsInherited": true,       "InheritanceFlags":
+     | 3,       "PropagationFlags": 2     },     {       "FileSystemRights": 1179817,       "AccessControlType": 0,    
+     | "IdentityReference": "BUILTIN\\Användare",       "IsInherited": true,       "InheritanceFlags": 0,      
+     | "PropagationFlags": 0     },     {       "FileSystemRights": -1610612736,       "AccessControlType": 0,      
+     | "IdentityReference": "BUILTIN\\Användare",       "IsInherited": true,       "InheritanceFlags": 3,      
+     | "PropagationFlags": 2     }   ],   "Sddl":
+     | "O:SYG:SYD:AI(A;ID;FA;;;BA)(A;OICIIOID;GA;;;BA)(A;ID;FA;;;SY)(A;OICIIOID;GA;;;SY)(A;ID;0x1301bf;;;AU)(A;OICIIOID;SDGXGWGR;;;AU)(A;ID;0x1200a9;;;BU)(A;OICIIOID;GXGR;;;BU)" }
+
+Write-Error: C:\SCRIPTS\Get-WinEventLogParallel\post.ps1:93
+Line |
+  93 |          New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath  …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Exception calling "WriteAllText" with "3" argument(s): "Access to the path 'C:\SCRIPTS\Get-WinEventLogParallel\Graph\2026-12-04.SVG' is denied."
+New-EventPieChartSvg: C:\SCRIPTS\Get-WinEventLogParallel\post.ps1:93
+Line |
+  93 |          New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath  …
+     |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Exception calling "WriteAllText" with "3" argument(s): "Access to the path
+     | 'C:\SCRIPTS\Get-WinEventLogParallel\Graph\2026-12-04.SVG' is denied."
+
+VERBOSE: 2026-12-04T15:00:09.2901890+01:00 KODI New-EventPieChartSvg SVG graph saved to file C:\SCRIPTS\Get-WinEventLogParallel\Graph\2026-12-04.SVG .
+DEBUG: 2026-12-04T15:00:09.2942665+01:00 KODI Test-IsMidnight == false .
+VERBOSE: 2026-12-04T15:00:09.3190949+01:00 KODI Write-Median Successfully read CSV file: 'C:\SCRIPTS\Get-WinEventLogParallel\CSV\welp15m.csv' .
+VERBOSE: 2026-12-04T15:00:09.3749352+01:00 KODI Set-ValueMedian 'SystemError' '52'
+VERBOSE: 2026-12-04T15:00:09.3946841+01:00 KODI Set-ValueMedian 'ApplicationError' '50'
+VERBOSE: 2026-12-04T15:00:09.4280514+01:00 KODI Set-ValueMedian 'Security' '0'
+VERBOSE: 2026-12-04T15:00:09.4440376+01:00 KODI Set-ValueMedian 'SystemWarning' '50'
+VERBOSE: 2026-12-04T15:00:09.4579930+01:00 KODI Set-ValueMedian 'ApplicationWarning' '49'
+VERBOSE: 2026-12-04T15:00:09.4739196+01:00 KODI Set-ValueMedian 'SystemInformation' '53.5'
+VERBOSE: 2026-12-04T15:00:09.4906577+01:00 KODI Set-ValueMedian 'ApplicationInformation' '52'
+VERBOSE: 2026-12-04T15:00:09.4963971+01:00 KODI Write-Median 2026-12-04_1445,52,50,0,50,49,53.5,52 .
+VERBOSE: 2026-12-04T15:00:09.4994668+01:00 KODI Write-Median Data appended to C:\SCRIPTS\Get-WinEventLogParallel\CSV\Median.csv .
+VERBOSE: 2026-12-04T15:00:09.5304272+01:00 KODI Write-StandardDeviation Successfully read CSV file: 'C:\SCRIPTS\Get-WinEventLogParallel\CSV\welp15m.csv' .
+DEBUG: 2026-12-04T15:00:09.5579032+01:00 KODI Get-StandardDeviation Average '46.91' .
+DEBUG: 2026-12-04T15:00:09.5653202+01:00 KODI Get-StandardDeviation '65.4481000000001'
+DEBUG: 2026-12-04T15:00:09.5668665+01:00 KODI Get-StandardDeviation '100.3762'
+DEBUG: 2026-12-04T15:00:09.5683030+01:00 KODI Get-StandardDeviation '427.6243'
+DEBUG: 2026-12-04T15:00:09.5698160+01:00 KODI Get-StandardDeviation '436.0924'
+DEBUG: 2026-12-04T15:00:09.5712517+01:00 KODI Get-StandardDeviation '501.5405'
+DEBUG: 2026-12-04T15:00:09.5727239+01:00 KODI Get-StandardDeviation '3320.0886'
+DEBUG: 2026-12-04T15:00:09.5740983+01:00 KODI Get-StandardDeviation '3466.2567'
+DEBUG: 2026-12-04T15:00:09.5755973+01:00 KODI Get-StandardDeviation '3548.8848'
+DEBUG: 2026-12-04T15:00:09.5769465+01:00 KODI Get-StandardDeviation '8049.9529'
+DEBUG: 2026-12-04T15:00:09.5783009+01:00 KODI Get-StandardDeviation '8172.941'
+DEBUG: 2026-12-04T15:00:09.5797753+01:00 KODI Get-StandardDeviation '8431.8291'
+DEBUG: 2026-12-04T15:00:09.5815188+01:00 KODI Get-StandardDeviation '8603.1772'
+DEBUG: 2026-12-04T15:00:09.5830960+01:00 KODI Get-StandardDeviation '8862.0653'
+DEBUG: 2026-12-04T15:00:09.5845532+01:00 KODI Get-StandardDeviation '13498.3134'
+DEBUG: 2026-12-04T15:00:09.5859958+01:00 KODI Get-StandardDeviation '13563.7615'
+DEBUG: 2026-12-04T15:00:09.5876250+01:00 KODI Get-StandardDeviation '13614.0296'
+DEBUG: 2026-12-04T15:00:09.5892626+01:00 KODI Get-StandardDeviation '13679.4777'
+DEBUG: 2026-12-04T15:00:09.5905461+01:00 KODI Get-StandardDeviation '13762.1058'
+DEBUG: 2026-12-04T15:00:09.5919430+01:00 KODI Get-StandardDeviation '18815.8939'
+DEBUG: 2026-12-04T15:00:09.5933478+01:00 KODI Get-StandardDeviation '18881.342'
+DEBUG: 2026-12-04T15:00:09.5946772+01:00 KODI Get-StandardDeviation '18946.7901'
+DEBUG: 2026-12-04T15:00:09.5962643+01:00 KODI Get-StandardDeviation '23859.3982'
+DEBUG: 2026-12-04T15:00:09.5979597+01:00 KODI Get-StandardDeviation '23867.8663'
+DEBUG: 2026-12-04T15:00:09.5994143+01:00 KODI Get-StandardDeviation '23893.7744'
+DEBUG: 2026-12-04T15:00:09.6008573+01:00 KODI Get-StandardDeviation '23898.1425'
+DEBUG: 2026-12-04T15:00:09.6024331+01:00 KODI Get-StandardDeviation '27878.4906'
+DEBUG: 2026-12-04T15:00:09.6038175+01:00 KODI Get-StandardDeviation '27928.7587'
+DEBUG: 2026-12-04T15:00:09.6053472+01:00 KODI Get-StandardDeviation '27994.2068'
+DEBUG: 2026-12-04T15:00:09.6067765+01:00 KODI Get-StandardDeviation '28003.7549'
+DEBUG: 2026-12-04T15:00:09.6082322+01:00 KODI Get-StandardDeviation '28013.303'
+DEBUG: 2026-12-04T15:00:09.6096474+01:00 KODI Get-StandardDeviation '28063.5711'
+DEBUG: 2026-12-04T15:00:09.6110616+01:00 KODI Get-StandardDeviation '28390.8192'
+DEBUG: 2026-12-04T15:00:09.6126874+01:00 KODI Get-StandardDeviation '34333.6873'
+DEBUG: 2026-12-04T15:00:09.6140393+01:00 KODI Get-StandardDeviation '34383.9554'
+DEBUG: 2026-12-04T15:00:09.6158324+01:00 KODI Get-StandardDeviation '34711.2035'
+DEBUG: 2026-12-04T15:00:09.6180991+01:00 KODI Get-StandardDeviation '34714.8516'
+DEBUG: 2026-12-04T15:00:09.6197320+01:00 KODI Get-StandardDeviation '37860.9397'
+DEBUG: 2026-12-04T15:00:09.6211340+01:00 KODI Get-StandardDeviation '37865.3078'
+DEBUG: 2026-12-04T15:00:09.6225055+01:00 KODI Get-StandardDeviation '37947.9359'
+DEBUG: 2026-12-04T15:00:09.6238165+01:00 KODI Get-StandardDeviation '37948.764'
+DEBUG: 2026-12-04T15:00:09.6251689+01:00 KODI Get-StandardDeviation '38014.2121'
+DEBUG: 2026-12-04T15:00:09.6265303+01:00 KODI Get-StandardDeviation '42250.9202'
+DEBUG: 2026-12-04T15:00:09.6283368+01:00 KODI Get-StandardDeviation '42449.4483'
+DEBUG: 2026-12-04T15:00:09.6298372+01:00 KODI Get-StandardDeviation '42595.6164'
+DEBUG: 2026-12-04T15:00:09.6316608+01:00 KODI Get-StandardDeviation '42794.1445'
+DEBUG: 2026-12-04T15:00:09.6338426+01:00 KODI Get-StandardDeviation '42798.5126'
+DEBUG: 2026-12-04T15:00:09.6355520+01:00 KODI Get-StandardDeviation '42863.9607'
+DEBUG: 2026-12-04T15:00:09.6372146+01:00 KODI Get-StandardDeviation '43699.7488'
+DEBUG: 2026-12-04T15:00:09.6450960+01:00 KODI Get-StandardDeviation '44535.5369'
+DEBUG: 2026-12-04T15:00:09.6469187+01:00 KODI Get-StandardDeviation '46736.085'
+DEBUG: 2026-12-04T15:00:09.6507340+01:00 KODI Get-StandardDeviation '48936.6331'
+DEBUG: 2026-12-04T15:00:09.6525460+01:00 KODI Get-StandardDeviation '51137.1812'
+DEBUG: 2026-12-04T15:00:09.6541155+01:00 KODI Get-StandardDeviation '53337.7293'
+DEBUG: 2026-12-04T15:00:09.6556485+01:00 KODI Get-StandardDeviation '55538.2774'
+DEBUG: 2026-12-04T15:00:09.6572079+01:00 KODI Get-StandardDeviation '57738.8255'
+DEBUG: 2026-12-04T15:00:09.6585925+01:00 KODI Get-StandardDeviation '59252.8136'
+DEBUG: 2026-12-04T15:00:09.6600144+01:00 KODI Get-StandardDeviation '59278.7217'
+DEBUG: 2026-12-04T15:00:09.6614758+01:00 KODI Get-StandardDeviation '62537.9898'
+DEBUG: 2026-12-04T15:00:09.6637081+01:00 KODI Get-StandardDeviation '66148.7979'
+DEBUG: 2026-12-04T15:00:09.6670051+01:00 KODI Get-StandardDeviation '66250.606'
+DEBUG: 2026-12-04T15:00:09.6687715+01:00 KODI Get-StandardDeviation '66478.3141'
+DEBUG: 2026-12-04T15:00:09.6705293+01:00 KODI Get-StandardDeviation '66487.8622'
+DEBUG: 2026-12-04T15:00:09.6719257+01:00 KODI Get-StandardDeviation '66610.8503'
+DEBUG: 2026-12-04T15:00:09.6735815+01:00 KODI Get-StandardDeviation '71523.4584'
+DEBUG: 2026-12-04T15:00:09.6750500+01:00 KODI Get-StandardDeviation '76296.8865'
+DEBUG: 2026-12-04T15:00:09.6767438+01:00 KODI Get-StandardDeviation '80533.5946'
+DEBUG: 2026-12-04T15:00:09.6789058+01:00 KODI Get-StandardDeviation '96181.1027'
+DEBUG: 2026-12-04T15:00:09.6815969+01:00 KODI Get-StandardDeviation '111332.2508'
+DEBUG: 2026-12-04T15:00:09.6844047+01:00 KODI Get-StandardDeviation '115439.7789'
+DEBUG: 2026-12-04T15:00:09.6857327+01:00 KODI Get-StandardDeviation '119420.127'
+DEBUG: 2026-12-04T15:00:09.6875388+01:00 KODI Get-StandardDeviation '131984.2951'
+DEBUG: 2026-12-04T15:00:09.6891643+01:00 KODI Get-StandardDeviation '134184.8432'
+DEBUG: 2026-12-04T15:00:09.6907483+01:00 KODI Get-StandardDeviation '136385.3913'
+DEBUG: 2026-12-04T15:00:09.6925415+01:00 KODI Get-StandardDeviation '138585.9394'
+DEBUG: 2026-12-04T15:00:09.6945240+01:00 KODI Get-StandardDeviation '140786.4875'
+DEBUG: 2026-12-04T15:00:09.6958873+01:00 KODI Get-StandardDeviation '142987.0356'
+DEBUG: 2026-12-04T15:00:09.6983466+01:00 KODI Get-StandardDeviation '145187.5837'
+DEBUG: 2026-12-04T15:00:09.7006950+01:00 KODI Get-StandardDeviation '147388.1318'
+DEBUG: 2026-12-04T15:00:09.7025219+01:00 KODI Get-StandardDeviation '149588.6799'
+DEBUG: 2026-12-04T15:00:09.7038029+01:00 KODI Get-StandardDeviation '151789.228'
+DEBUG: 2026-12-04T15:00:09.7055626+01:00 KODI Get-StandardDeviation '153989.7761'
+DEBUG: 2026-12-04T15:00:09.7069524+01:00 KODI Get-StandardDeviation '156190.3242'
+DEBUG: 2026-12-04T15:00:09.7085969+01:00 KODI Get-StandardDeviation '158390.8723'
+DEBUG: 2026-12-04T15:00:09.7099841+01:00 KODI Get-StandardDeviation '160591.4204'
+DEBUG: 2026-12-04T15:00:09.7115597+01:00 KODI Get-StandardDeviation '162791.9685'
+DEBUG: 2026-12-04T15:00:09.7130600+01:00 KODI Get-StandardDeviation '164992.5166'
+DEBUG: 2026-12-04T15:00:09.7162191+01:00 KODI Get-StandardDeviation '167193.0647'
+DEBUG: 2026-12-04T15:00:09.7179874+01:00 KODI Get-StandardDeviation '169393.6128'
+DEBUG: 2026-12-04T15:00:09.7197455+01:00 KODI Get-StandardDeviation '171594.1609'
+DEBUG: 2026-12-04T15:00:09.7218197+01:00 KODI Get-StandardDeviation '173794.709'
+DEBUG: 2026-12-04T15:00:09.7255855+01:00 KODI Get-StandardDeviation '175995.2571'
+DEBUG: 2026-12-04T15:00:09.7273353+01:00 KODI Get-StandardDeviation '178195.8052'
+DEBUG: 2026-12-04T15:00:09.7286597+01:00 KODI Get-StandardDeviation '180396.3533'
+DEBUG: 2026-12-04T15:00:09.7302066+01:00 KODI Get-StandardDeviation '182596.9014'
+DEBUG: 2026-12-04T15:00:09.7328078+01:00 KODI Get-StandardDeviation '184797.4495'
+DEBUG: 2026-12-04T15:00:09.7356400+01:00 KODI Get-StandardDeviation '186997.9976'
+DEBUG: 2026-12-04T15:00:09.7375704+01:00 KODI Get-StandardDeviation '189198.5457'
+DEBUG: 2026-12-04T15:00:09.7390086+01:00 KODI Get-StandardDeviation '191399.0938'
+DEBUG: 2026-12-04T15:00:09.7407349+01:00 KODI Get-StandardDeviation '193599.6419'
+DEBUG: 2026-12-04T15:00:09.7424746+01:00 KODI Get-StandardDeviation '195800.19'
+DEBUG: 2026-12-04T15:00:09.7460498+01:00 KODI Get-StandardDeviation Standard deviation (sample) '44.4722351245099' .
+VERBOSE: 2026-12-04T15:00:09.7503473+01:00 KODI Set-ValueStandardDeviation 'SystemError' '44.4722351245099'
+DEBUG: 2026-12-04T15:00:09.7748372+01:00 KODI Get-StandardDeviation Average '44.47' .
+DEBUG: 2026-12-04T15:00:09.7767388+01:00 KODI Get-StandardDeviation '109.6209'
+DEBUG: 2026-12-04T15:00:09.7784224+01:00 KODI Get-StandardDeviation '121.6618'
+DEBUG: 2026-12-04T15:00:09.7801619+01:00 KODI Get-StandardDeviation '332.7827'
+DEBUG: 2026-12-04T15:00:09.7825710+01:00 KODI Get-StandardDeviation '389.4836'
+DEBUG: 2026-12-04T15:00:09.7841107+01:00 KODI Get-StandardDeviation '391.6445'
+DEBUG: 2026-12-04T15:00:09.7857635+01:00 KODI Get-StandardDeviation '4301.6454'
+DEBUG: 2026-12-04T15:00:09.7874659+01:00 KODI Get-StandardDeviation '4374.4063'
+DEBUG: 2026-12-04T15:00:09.7892308+01:00 KODI Get-StandardDeviation '4394.9272'
+DEBUG: 2026-12-04T15:00:09.7906861+01:00 KODI Get-StandardDeviation '8689.1081'
+DEBUG: 2026-12-04T15:00:09.7924003+01:00 KODI Get-StandardDeviation '8779.929'
+DEBUG: 2026-12-04T15:00:09.7937171+01:00 KODI Get-StandardDeviation '9243.4699'
+DEBUG: 2026-12-04T15:00:09.7957384+01:00 KODI Get-StandardDeviation '9249.8708'
+DEBUG: 2026-12-04T15:00:09.7982327+01:00 KODI Get-StandardDeviation '9322.6317'
+DEBUG: 2026-12-04T15:00:09.8002091+01:00 KODI Get-StandardDeviation '13108.5726'
+DEBUG: 2026-12-04T15:00:09.8017243+01:00 KODI Get-StandardDeviation '13114.9735'
+DEBUG: 2026-12-04T15:00:09.8031820+01:00 KODI Get-StandardDeviation '13187.7344'
+DEBUG: 2026-12-04T15:00:09.8046972+01:00 KODI Get-StandardDeviation '13370.7953'
+DEBUG: 2026-12-04T15:00:09.8063215+01:00 KODI Get-StandardDeviation '13401.3762'
+DEBUG: 2026-12-04T15:00:09.8077326+01:00 KODI Get-StandardDeviation '17565.4971'
+DEBUG: 2026-12-04T15:00:09.8091426+01:00 KODI Get-StandardDeviation '17698.438'
+DEBUG: 2026-12-04T15:00:09.8105558+01:00 KODI Get-StandardDeviation '18079.8589'
+DEBUG: 2026-12-04T15:00:09.8121992+01:00 KODI Get-StandardDeviation '18353.0998'
+DEBUG: 2026-12-04T15:00:09.8135306+01:00 KODI Get-StandardDeviation '18395.7407'
+DEBUG: 2026-12-04T15:00:09.8156431+01:00 KODI Get-StandardDeviation '18528.6816'
+DEBUG: 2026-12-04T15:00:09.8171468+01:00 KODI Get-StandardDeviation '18559.2625'
+DEBUG: 2026-12-04T15:00:09.8185167+01:00 KODI Get-StandardDeviation '22223.1434'
+DEBUG: 2026-12-04T15:00:09.8198683+01:00 KODI Get-StandardDeviation '22434.2643'
+DEBUG: 2026-12-04T15:00:09.8214482+01:00 KODI Get-StandardDeviation '22545.1452'
+DEBUG: 2026-12-04T15:00:09.8231139+01:00 KODI Get-StandardDeviation '22786.3261'
+DEBUG: 2026-12-04T15:00:09.8246000+01:00 KODI Get-StandardDeviation '22919.267'
+DEBUG: 2026-12-04T15:00:09.8260011+01:00 KODI Get-StandardDeviation '22925.6679'
+DEBUG: 2026-12-04T15:00:09.8279860+01:00 KODI Get-StandardDeviation '23058.6088'
+DEBUG: 2026-12-04T15:00:09.8293312+01:00 KODI Get-StandardDeviation '26844.5497'
+DEBUG: 2026-12-04T15:00:09.8305796+01:00 KODI Get-StandardDeviation '26917.3106'
+DEBUG: 2026-12-04T15:00:09.8329869+01:00 KODI Get-StandardDeviation '27008.1315'
+DEBUG: 2026-12-04T15:00:09.8343919+01:00 KODI Get-StandardDeviation '27008.4124'
+DEBUG: 2026-12-04T15:00:09.8357043+01:00 KODI Get-StandardDeviation '27065.1133'
+DEBUG: 2026-12-04T15:00:09.8371998+01:00 KODI Get-StandardDeviation '27486.5942'
+DEBUG: 2026-12-04T15:00:09.8387581+01:00 KODI Get-StandardDeviation '27597.4751'
+DEBUG: 2026-12-04T15:00:09.8406130+01:00 KODI Get-StandardDeviation '27670.236'
+DEBUG: 2026-12-04T15:00:09.8424493+01:00 KODI Get-StandardDeviation '27700.8169'
+DEBUG: 2026-12-04T15:00:09.8438369+01:00 KODI Get-StandardDeviation '32675.2978'
+DEBUG: 2026-12-04T15:00:09.8453265+01:00 KODI Get-StandardDeviation '33018.6587'
+DEBUG: 2026-12-04T15:00:09.8465679+01:00 KODI Get-StandardDeviation '33151.5996'
+DEBUG: 2026-12-04T15:00:09.8485336+01:00 KODI Get-StandardDeviation '33224.3605'
+DEBUG: 2026-12-04T15:00:09.8509630+01:00 KODI Get-StandardDeviation '33381.3614'
+DEBUG: 2026-12-04T15:00:09.8523395+01:00 KODI Get-StandardDeviation '33454.1223'
+DEBUG: 2026-12-04T15:00:09.8536049+01:00 KODI Get-StandardDeviation '34154.7832'
+DEBUG: 2026-12-04T15:00:09.8548925+01:00 KODI Get-StandardDeviation '34855.4441'
+DEBUG: 2026-12-04T15:00:09.8561657+01:00 KODI Get-StandardDeviation '36833.025'
+DEBUG: 2026-12-04T15:00:09.8576003+01:00 KODI Get-StandardDeviation '38810.6059'
+DEBUG: 2026-12-04T15:00:09.8593176+01:00 KODI Get-StandardDeviation '40788.1868'
+DEBUG: 2026-12-04T15:00:09.8605456+01:00 KODI Get-StandardDeviation '42765.7677'
+DEBUG: 2026-12-04T15:00:09.8617931+01:00 KODI Get-StandardDeviation '44743.3486'
+DEBUG: 2026-12-04T15:00:09.8630289+01:00 KODI Get-StandardDeviation '46720.9295'
+DEBUG: 2026-12-04T15:00:09.8649062+01:00 KODI Get-StandardDeviation '48050.9904'
+DEBUG: 2026-12-04T15:00:09.8665904+01:00 KODI Get-StandardDeviation '48292.1713'
+DEBUG: 2026-12-04T15:00:09.8680290+01:00 KODI Get-StandardDeviation '54939.3122'
+DEBUG: 2026-12-04T15:00:09.8705884+01:00 KODI Get-StandardDeviation '62426.7531'
+DEBUG: 2026-12-04T15:00:09.8719027+01:00 KODI Get-StandardDeviation '62537.634'
+DEBUG: 2026-12-04T15:00:09.8731424+01:00 KODI Get-StandardDeviation '62543.7349'
+DEBUG: 2026-12-04T15:00:09.8746315+01:00 KODI Get-StandardDeviation '62545.8958'
+DEBUG: 2026-12-04T15:00:09.8764276+01:00 KODI Get-StandardDeviation '62678.8367'
+DEBUG: 2026-12-04T15:00:09.8777968+01:00 KODI Get-StandardDeviation '67239.1376'
+DEBUG: 2026-12-04T15:00:09.8792919+01:00 KODI Get-StandardDeviation '72355.6785'
+DEBUG: 2026-12-04T15:00:09.8806101+01:00 KODI Get-StandardDeviation '78060.4594'
+DEBUG: 2026-12-04T15:00:09.8827688+01:00 KODI Get-StandardDeviation '93568.1803'
+DEBUG: 2026-12-04T15:00:09.8842263+01:00 KODI Get-StandardDeviation '106007.1212'
+DEBUG: 2026-12-04T15:00:09.8856544+01:00 KODI Get-StandardDeviation '108172.1621'
+DEBUG: 2026-12-04T15:00:09.8872845+01:00 KODI Get-StandardDeviation '110337.203'
+DEBUG: 2026-12-04T15:00:09.8885703+01:00 KODI Get-StandardDeviation '119085.0639'
+DEBUG: 2026-12-04T15:00:09.8904358+01:00 KODI Get-StandardDeviation '121062.6448'
+DEBUG: 2026-12-04T15:00:09.8916907+01:00 KODI Get-StandardDeviation '123040.2257'
+DEBUG: 2026-12-04T15:00:09.8933932+01:00 KODI Get-StandardDeviation '125017.8066'
+DEBUG: 2026-12-04T15:00:09.8946781+01:00 KODI Get-StandardDeviation '126995.3875'
+DEBUG: 2026-12-04T15:00:09.8960123+01:00 KODI Get-StandardDeviation '128972.9684'
+DEBUG: 2026-12-04T15:00:09.8975612+01:00 KODI Get-StandardDeviation '130950.5493'
+DEBUG: 2026-12-04T15:00:09.8995873+01:00 KODI Get-StandardDeviation '132928.1302'
+DEBUG: 2026-12-04T15:00:09.9009938+01:00 KODI Get-StandardDeviation '134905.7111'
+DEBUG: 2026-12-04T15:00:09.9023668+01:00 KODI Get-StandardDeviation '136883.292'
+DEBUG: 2026-12-04T15:00:09.9036061+01:00 KODI Get-StandardDeviation '138860.8729'
+DEBUG: 2026-12-04T15:00:09.9050388+01:00 KODI Get-StandardDeviation '140838.4538'
+DEBUG: 2026-12-04T15:00:09.9063798+01:00 KODI Get-StandardDeviation '142816.0347'
+DEBUG: 2026-12-04T15:00:09.9076317+01:00 KODI Get-StandardDeviation '144793.6156'
+DEBUG: 2026-12-04T15:00:09.9090416+01:00 KODI Get-StandardDeviation '146771.1965'
+DEBUG: 2026-12-04T15:00:09.9108547+01:00 KODI Get-StandardDeviation '148748.7774'
+DEBUG: 2026-12-04T15:00:09.9122077+01:00 KODI Get-StandardDeviation '150726.3583'
+DEBUG: 2026-12-04T15:00:09.9135836+01:00 KODI Get-StandardDeviation '152703.9392'
+DEBUG: 2026-12-04T15:00:09.9161143+01:00 KODI Get-StandardDeviation '154681.5201'
+DEBUG: 2026-12-04T15:00:09.9174815+01:00 KODI Get-StandardDeviation '156659.101'
+DEBUG: 2026-12-04T15:00:09.9187351+01:00 KODI Get-StandardDeviation '158636.6819'
+DEBUG: 2026-12-04T15:00:09.9201577+01:00 KODI Get-StandardDeviation '160614.2628'
+DEBUG: 2026-12-04T15:00:09.9214087+01:00 KODI Get-StandardDeviation '162591.8437'
+DEBUG: 2026-12-04T15:00:09.9225746+01:00 KODI Get-StandardDeviation '164569.4246'
+DEBUG: 2026-12-04T15:00:09.9238319+01:00 KODI Get-StandardDeviation '166547.0055'
+DEBUG: 2026-12-04T15:00:09.9251145+01:00 KODI Get-StandardDeviation '168524.5864'
+DEBUG: 2026-12-04T15:00:09.9263578+01:00 KODI Get-StandardDeviation '170502.1673'
+DEBUG: 2026-12-04T15:00:09.9278091+01:00 KODI Get-StandardDeviation '172479.7482'
+DEBUG: 2026-12-04T15:00:09.9293792+01:00 KODI Get-StandardDeviation '174457.3291'
+DEBUG: 2026-12-04T15:00:09.9317082+01:00 KODI Get-StandardDeviation '176434.91'
+DEBUG: 2026-12-04T15:00:09.9331160+01:00 KODI Get-StandardDeviation Standard deviation (sample) '42.2157649235544' .
+VERBOSE: 2026-12-04T15:00:09.9343906+01:00 KODI Set-ValueStandardDeviation 'ApplicationError' '42.2157649235544'
+DEBUG: 2026-12-04T15:00:09.9524515+01:00 KODI Get-StandardDeviation Average '10.89' .
+DEBUG: 2026-12-04T15:00:09.9542541+01:00 KODI Get-StandardDeviation '15.1321'
+DEBUG: 2026-12-04T15:00:09.9558043+01:00 KODI Get-StandardDeviation '41.2442'
+DEBUG: 2026-12-04T15:00:09.9571386+01:00 KODI Get-StandardDeviation '159.8363'
+DEBUG: 2026-12-04T15:00:09.9585349+01:00 KODI Get-StandardDeviation '278.4284'
+DEBUG: 2026-12-04T15:00:09.9601376+01:00 KODI Get-StandardDeviation '325.9005'
+DEBUG: 2026-12-04T15:00:09.9619583+01:00 KODI Get-StandardDeviation '373.3726'
+DEBUG: 2026-12-04T15:00:09.9636593+01:00 KODI Get-StandardDeviation '491.9647'
+DEBUG: 2026-12-04T15:00:09.9655868+01:00 KODI Get-StandardDeviation '610.5568'
+DEBUG: 2026-12-04T15:00:09.9670985+01:00 KODI Get-StandardDeviation '658.0289'
+DEBUG: 2026-12-04T15:00:09.9685514+01:00 KODI Get-StandardDeviation '681.941'
+DEBUG: 2026-12-04T15:00:09.9699268+01:00 KODI Get-StandardDeviation '800.5331'
+DEBUG: 2026-12-04T15:00:09.9712913+01:00 KODI Get-StandardDeviation '919.1252'
+DEBUG: 2026-12-04T15:00:09.9726784+01:00 KODI Get-StandardDeviation '919.9173'
+DEBUG: 2026-12-04T15:00:09.9742648+01:00 KODI Get-StandardDeviation '967.3894'
+DEBUG: 2026-12-04T15:00:09.9757735+01:00 KODI Get-StandardDeviation '1085.9815'
+DEBUG: 2026-12-04T15:00:09.9775200+01:00 KODI Get-StandardDeviation '1204.5736'
+DEBUG: 2026-12-04T15:00:09.9852391+01:00 KODI Get-StandardDeviation '1252.0457'
+DEBUG: 2026-12-04T15:00:09.9869225+01:00 KODI Get-StandardDeviation '1299.5178'
+DEBUG: 2026-12-04T15:00:09.9884521+01:00 KODI Get-StandardDeviation '1418.1099'
+DEBUG: 2026-12-04T15:00:09.9896904+01:00 KODI Get-StandardDeviation '1465.582'
+DEBUG: 2026-12-04T15:00:09.9909917+01:00 KODI Get-StandardDeviation '1513.0541'
+DEBUG: 2026-12-04T15:00:09.9925899+01:00 KODI Get-StandardDeviation '1521.4062'
+DEBUG: 2026-12-04T15:00:09.9941923+01:00 KODI Get-StandardDeviation '1639.9983'
+DEBUG: 2026-12-04T15:00:09.9956641+01:00 KODI Get-StandardDeviation '1758.5904'
+DEBUG: 2026-12-04T15:00:09.9972600+01:00 KODI Get-StandardDeviation '1806.0625'
+DEBUG: 2026-12-04T15:00:09.9995027+01:00 KODI Get-StandardDeviation '1853.5346'
+DEBUG: 2026-12-04T15:00:10.0009969+01:00 KODI Get-StandardDeviation '1972.1267'
+DEBUG: 2026-12-04T15:00:10.0021973+01:00 KODI Get-StandardDeviation '2051.1588'
+DEBUG: 2026-12-04T15:00:10.0032728+01:00 KODI Get-StandardDeviation '2098.6309'
+DEBUG: 2026-12-04T15:00:10.0045682+01:00 KODI Get-StandardDeviation '2146.103'
+DEBUG: 2026-12-04T15:00:10.0056429+01:00 KODI Get-StandardDeviation '2264.6951'
+DEBUG: 2026-12-04T15:00:10.0066668+01:00 KODI Get-StandardDeviation '2273.0472'
+DEBUG: 2026-12-04T15:00:10.0077067+01:00 KODI Get-StandardDeviation '2320.5193'
+DEBUG: 2026-12-04T15:00:10.0094399+01:00 KODI Get-StandardDeviation '2367.9914'
+DEBUG: 2026-12-04T15:00:10.0109350+01:00 KODI Get-StandardDeviation '2486.5835'
+DEBUG: 2026-12-04T15:00:10.0123657+01:00 KODI Get-StandardDeviation '2605.1756'
+DEBUG: 2026-12-04T15:00:10.0147048+01:00 KODI Get-StandardDeviation '2629.0877'
+DEBUG: 2026-12-04T15:00:10.0165578+01:00 KODI Get-StandardDeviation '2676.5598'
+DEBUG: 2026-12-04T15:00:10.0179409+01:00 KODI Get-StandardDeviation '2795.1519'
+DEBUG: 2026-12-04T15:00:10.0195070+01:00 KODI Get-StandardDeviation '2913.744'
+DEBUG: 2026-12-04T15:00:10.0208281+01:00 KODI Get-StandardDeviation '2937.6561'
+DEBUG: 2026-12-04T15:00:10.0225560+01:00 KODI Get-StandardDeviation '2946.0082'
+DEBUG: 2026-12-04T15:00:10.0237737+01:00 KODI Get-StandardDeviation '3064.6003'
+DEBUG: 2026-12-04T15:00:10.0251800+01:00 KODI Get-StandardDeviation '3183.1924'
+DEBUG: 2026-12-04T15:00:10.0263834+01:00 KODI Get-StandardDeviation '3230.6645'
+DEBUG: 2026-12-04T15:00:10.0276566+01:00 KODI Get-StandardDeviation '3239.0166'
+DEBUG: 2026-12-04T15:00:10.0286720+01:00 KODI Get-StandardDeviation '3357.6087'
+DEBUG: 2026-12-04T15:00:10.0297686+01:00 KODI Get-StandardDeviation '3476.2008'
+DEBUG: 2026-12-04T15:00:10.0316303+01:00 KODI Get-StandardDeviation '3500.1129'
+DEBUG: 2026-12-04T15:00:10.0330267+01:00 KODI Get-StandardDeviation '3524.025'
+DEBUG: 2026-12-04T15:00:10.0343634+01:00 KODI Get-StandardDeviation '3642.6171'
+DEBUG: 2026-12-04T15:00:10.0359478+01:00 KODI Get-StandardDeviation '3690.0892'
+DEBUG: 2026-12-04T15:00:10.0372632+01:00 KODI Get-StandardDeviation '3716.2013'
+DEBUG: 2026-12-04T15:00:10.0383984+01:00 KODI Get-StandardDeviation '4250.2734'
+DEBUG: 2026-12-04T15:00:10.0394330+01:00 KODI Get-StandardDeviation '6108.7455'
+DEBUG: 2026-12-04T15:00:10.0405793+01:00 KODI Get-StandardDeviation '10091.6176'
+DEBUG: 2026-12-04T15:00:10.0416353+01:00 KODI Get-StandardDeviation '10157.3897'
+DEBUG: 2026-12-04T15:00:10.0429698+01:00 KODI Get-StandardDeviation '10839.1218'
+DEBUG: 2026-12-04T15:00:10.0440978+01:00 KODI Get-StandardDeviation '11373.1939'
+DEBUG: 2026-12-04T15:00:10.0453046+01:00 KODI Get-StandardDeviation '11423.746'
+DEBUG: 2026-12-04T15:00:10.0464578+01:00 KODI Get-StandardDeviation '14244.4181'
+DEBUG: 2026-12-04T15:00:10.0485002+01:00 KODI Get-StandardDeviation '15212.2502'
+DEBUG: 2026-12-04T15:00:10.0499000+01:00 KODI Get-StandardDeviation '15295.2423'
+DEBUG: 2026-12-04T15:00:10.0511266+01:00 KODI Get-StandardDeviation '16030.1944'
+DEBUG: 2026-12-04T15:00:10.0523422+01:00 KODI Get-StandardDeviation '16564.2665'
+DEBUG: 2026-12-04T15:00:10.0538505+01:00 KODI Get-StandardDeviation '18422.7386'
+DEBUG: 2026-12-04T15:00:10.0554167+01:00 KODI Get-StandardDeviation '26010.8907'
+DEBUG: 2026-12-04T15:00:10.0564946+01:00 KODI Get-StandardDeviation '39725.6428'
+DEBUG: 2026-12-04T15:00:10.0577465+01:00 KODI Get-StandardDeviation '42762.7549'
+DEBUG: 2026-12-04T15:00:10.0588628+01:00 KODI Get-StandardDeviation '43497.707'
+DEBUG: 2026-12-04T15:00:10.0600617+01:00 KODI Get-StandardDeviation '45532.6191'
+DEBUG: 2026-12-04T15:00:10.0611956+01:00 KODI Get-StandardDeviation '45651.2112'
+DEBUG: 2026-12-04T15:00:10.0633832+01:00 KODI Get-StandardDeviation '45769.8033'
+DEBUG: 2026-12-04T15:00:10.0652543+01:00 KODI Get-StandardDeviation '45888.3954'
+DEBUG: 2026-12-04T15:00:10.0666421+01:00 KODI Get-StandardDeviation '46006.9875'
+DEBUG: 2026-12-04T15:00:10.0679234+01:00 KODI Get-StandardDeviation '46125.5796'
+DEBUG: 2026-12-04T15:00:10.0693900+01:00 KODI Get-StandardDeviation '46244.1717'
+DEBUG: 2026-12-04T15:00:10.0705537+01:00 KODI Get-StandardDeviation '46362.7638'
+DEBUG: 2026-12-04T15:00:10.0718409+01:00 KODI Get-StandardDeviation '46481.3559'
+DEBUG: 2026-12-04T15:00:10.0734695+01:00 KODI Get-StandardDeviation '46599.948'
+DEBUG: 2026-12-04T15:00:10.0746100+01:00 KODI Get-StandardDeviation '46718.5401'
+DEBUG: 2026-12-04T15:00:10.0758554+01:00 KODI Get-StandardDeviation '46837.1322'
+DEBUG: 2026-12-04T15:00:10.0770757+01:00 KODI Get-StandardDeviation '46955.7243'
+DEBUG: 2026-12-04T15:00:10.0782662+01:00 KODI Get-StandardDeviation '47074.3164'
+DEBUG: 2026-12-04T15:00:10.0795172+01:00 KODI Get-StandardDeviation '47192.9085'
+DEBUG: 2026-12-04T15:00:10.0814246+01:00 KODI Get-StandardDeviation '47311.5006'
+DEBUG: 2026-12-04T15:00:10.0831969+01:00 KODI Get-StandardDeviation '47430.0927'
+DEBUG: 2026-12-04T15:00:10.0844286+01:00 KODI Get-StandardDeviation '47548.6848'
+DEBUG: 2026-12-04T15:00:10.0855858+01:00 KODI Get-StandardDeviation '47667.2769'
+DEBUG: 2026-12-04T15:00:10.0870603+01:00 KODI Get-StandardDeviation '47785.869'
+DEBUG: 2026-12-04T15:00:10.0883552+01:00 KODI Get-StandardDeviation '47904.4611'
+DEBUG: 2026-12-04T15:00:10.0900672+01:00 KODI Get-StandardDeviation '48023.0532'
+DEBUG: 2026-12-04T15:00:10.0915655+01:00 KODI Get-StandardDeviation '48141.6453'
+DEBUG: 2026-12-04T15:00:10.0927879+01:00 KODI Get-StandardDeviation '48260.2374'
+DEBUG: 2026-12-04T15:00:10.0940241+01:00 KODI Get-StandardDeviation '48378.8295'
+DEBUG: 2026-12-04T15:00:10.0953269+01:00 KODI Get-StandardDeviation '48497.4216'
+DEBUG: 2026-12-04T15:00:10.0967695+01:00 KODI Get-StandardDeviation '48616.0137'
+DEBUG: 2026-12-04T15:00:10.0988413+01:00 KODI Get-StandardDeviation '48734.6058'
+DEBUG: 2026-12-04T15:00:10.1001392+01:00 KODI Get-StandardDeviation '48853.1979'
+DEBUG: 2026-12-04T15:00:10.1015429+01:00 KODI Get-StandardDeviation '48971.79'
+DEBUG: 2026-12-04T15:00:10.1027261+01:00 KODI Get-StandardDeviation Standard deviation (sample) '22.2410554033424' .
+VERBOSE: 2026-12-04T15:00:10.1040399+01:00 KODI Set-ValueStandardDeviation 'Security' '22.2410554033424'
+DEBUG: 2026-12-04T15:00:10.1260333+01:00 KODI Get-StandardDeviation Average '40.3' .
+DEBUG: 2026-12-04T15:00:10.1285413+01:00 KODI Get-StandardDeviation '334.89'
+DEBUG: 2026-12-04T15:00:10.1333784+01:00 KODI Get-StandardDeviation '337.78'
+DEBUG: 2026-12-04T15:00:10.1352948+01:00 KODI Get-StandardDeviation '474.67'
+DEBUG: 2026-12-04T15:00:10.1371370+01:00 KODI Get-StandardDeviation '903.16'
+DEBUG: 2026-12-04T15:00:10.1387791+01:00 KODI Get-StandardDeviation '916.85'
+DEBUG: 2026-12-04T15:00:10.1404435+01:00 KODI Get-StandardDeviation '4131.74'
+DEBUG: 2026-12-04T15:00:10.1420934+01:00 KODI Get-StandardDeviation '4225.83'
+DEBUG: 2026-12-04T15:00:10.1443726+01:00 KODI Get-StandardDeviation '4613.92'
+DEBUG: 2026-12-04T15:00:10.1459920+01:00 KODI Get-StandardDeviation '5084.81'
+DEBUG: 2026-12-04T15:00:10.1478103+01:00 KODI Get-StandardDeviation '5331.3'
+DEBUG: 2026-12-04T15:00:10.1502334+01:00 KODI Get-StandardDeviation '5680.99'
+DEBUG: 2026-12-04T15:00:10.1526140+01:00 KODI Get-StandardDeviation '5775.08'
+DEBUG: 2026-12-04T15:00:10.1543518+01:00 KODI Get-StandardDeviation '5775.57'
+DEBUG: 2026-12-04T15:00:10.1561433+01:00 KODI Get-StandardDeviation '6054.46'
+DEBUG: 2026-12-04T15:00:10.1576847+01:00 KODI Get-StandardDeviation '6148.55'
+DEBUG: 2026-12-04T15:00:10.1598889+01:00 KODI Get-StandardDeviation '6285.44'
+DEBUG: 2026-12-04T15:00:10.1615057+01:00 KODI Get-StandardDeviation '6713.93'
+DEBUG: 2026-12-04T15:00:10.1628313+01:00 KODI Get-StandardDeviation '6850.82'
+DEBUG: 2026-12-04T15:00:10.1648708+01:00 KODI Get-StandardDeviation '6987.71'
+DEBUG: 2026-12-04T15:00:10.1675656+01:00 KODI Get-StandardDeviation '7149'
+DEBUG: 2026-12-04T15:00:10.1691806+01:00 KODI Get-StandardDeviation '7710.69'
+DEBUG: 2026-12-04T15:00:10.1707887+01:00 KODI Get-StandardDeviation '7825.18'
+DEBUG: 2026-12-04T15:00:10.1725457+01:00 KODI Get-StandardDeviation '8012.87'
+DEBUG: 2026-12-04T15:00:10.1741739+01:00 KODI Get-StandardDeviation '8528.16'
+DEBUG: 2026-12-04T15:00:10.1759937+01:00 KODI Get-StandardDeviation '8916.25'
+DEBUG: 2026-12-04T15:00:10.1777556+01:00 KODI Get-StandardDeviation '8961.14'
+DEBUG: 2026-12-04T15:00:10.1794505+01:00 KODI Get-StandardDeviation '9148.83'
+DEBUG: 2026-12-04T15:00:10.1821422+01:00 KODI Get-StandardDeviation '9193.72'
+DEBUG: 2026-12-04T15:00:10.1839472+01:00 KODI Get-StandardDeviation '9543.41'
+DEBUG: 2026-12-04T15:00:10.1856449+01:00 KODI Get-StandardDeviation '9759.5'
+DEBUG: 2026-12-04T15:00:10.1869394+01:00 KODI Get-StandardDeviation '10109.19'
+DEBUG: 2026-12-04T15:00:10.1892857+01:00 KODI Get-StandardDeviation '10168.48'
+DEBUG: 2026-12-04T15:00:10.1918440+01:00 KODI Get-StandardDeviation '10414.97'
+DEBUG: 2026-12-04T15:00:10.1938789+01:00 KODI Get-StandardDeviation '10529.46'
+DEBUG: 2026-12-04T15:00:10.1972376+01:00 KODI Get-StandardDeviation '10808.35'
+DEBUG: 2026-12-04T15:00:10.1998526+01:00 KODI Get-StandardDeviation '10945.24'
+DEBUG: 2026-12-04T15:00:10.2016476+01:00 KODI Get-StandardDeviation '11224.13'
+DEBUG: 2026-12-04T15:00:10.2030416+01:00 KODI Get-StandardDeviation '11299.82'
+DEBUG: 2026-12-04T15:00:10.2047206+01:00 KODI Get-StandardDeviation '11578.71'
+DEBUG: 2026-12-04T15:00:10.2068467+01:00 KODI Get-StandardDeviation '11892'
+DEBUG: 2026-12-04T15:00:10.2084743+01:00 KODI Get-StandardDeviation '12138.49'
+DEBUG: 2026-12-04T15:00:10.2097062+01:00 KODI Get-StandardDeviation '12252.98'
+DEBUG: 2026-12-04T15:00:10.2115699+01:00 KODI Get-StandardDeviation '12602.67'
+DEBUG: 2026-12-04T15:00:10.2133742+01:00 KODI Get-StandardDeviation '12739.56'
+DEBUG: 2026-12-04T15:00:10.2158586+01:00 KODI Get-StandardDeviation '12927.25'
+DEBUG: 2026-12-04T15:00:10.2175681+01:00 KODI Get-StandardDeviation '13088.54'
+DEBUG: 2026-12-04T15:00:10.2193251+01:00 KODI Get-StandardDeviation '13225.43'
+DEBUG: 2026-12-04T15:00:10.2208254+01:00 KODI Get-StandardDeviation '13917.12'
+DEBUG: 2026-12-04T15:00:10.2221494+01:00 KODI Get-StandardDeviation '14608.81'
+DEBUG: 2026-12-04T15:00:10.2238186+01:00 KODI Get-StandardDeviation '16232.9'
+DEBUG: 2026-12-04T15:00:10.2255693+01:00 KODI Get-StandardDeviation '17856.99'
+DEBUG: 2026-12-04T15:00:10.2273021+01:00 KODI Get-StandardDeviation '19481.08'
+DEBUG: 2026-12-04T15:00:10.2291410+01:00 KODI Get-StandardDeviation '21105.17'
+DEBUG: 2026-12-04T15:00:10.2325892+01:00 KODI Get-StandardDeviation '22729.26'
+DEBUG: 2026-12-04T15:00:10.2338197+01:00 KODI Get-StandardDeviation '24353.35'
+DEBUG: 2026-12-04T15:00:10.2355131+01:00 KODI Get-StandardDeviation '25154.24'
+DEBUG: 2026-12-04T15:00:10.2370803+01:00 KODI Get-StandardDeviation '25467.53'
+DEBUG: 2026-12-04T15:00:10.2389088+01:00 KODI Get-StandardDeviation '30325.62'
+DEBUG: 2026-12-04T15:00:10.2406928+01:00 KODI Get-StandardDeviation '34010.11'
+DEBUG: 2026-12-04T15:00:10.2426641+01:00 KODI Get-StandardDeviation '34104.2'
+DEBUG: 2026-12-04T15:00:10.2441219+01:00 KODI Get-StandardDeviation '34126.29'
+DEBUG: 2026-12-04T15:00:10.2461089+01:00 KODI Get-StandardDeviation '34313.98'
+DEBUG: 2026-12-04T15:00:10.2497065+01:00 KODI Get-StandardDeviation '34321.27'
+DEBUG: 2026-12-04T15:00:10.2516776+01:00 KODI Get-StandardDeviation '37423.76'
+DEBUG: 2026-12-04T15:00:10.2534756+01:00 KODI Get-StandardDeviation '41355.05'
+DEBUG: 2026-12-04T15:00:10.2549852+01:00 KODI Get-StandardDeviation '45039.54'
+DEBUG: 2026-12-04T15:00:10.2565224+01:00 KODI Get-StandardDeviation '56855.23'
+DEBUG: 2026-12-04T15:00:10.2583700+01:00 KODI Get-StandardDeviation '68889.32'
+DEBUG: 2026-12-04T15:00:10.2609211+01:00 KODI Get-StandardDeviation '72573.81'
+DEBUG: 2026-12-04T15:00:10.2625468+01:00 KODI Get-StandardDeviation '76890.3'
+DEBUG: 2026-12-04T15:00:10.2663009+01:00 KODI Get-StandardDeviation '95034.39'
+DEBUG: 2026-12-04T15:00:10.2679125+01:00 KODI Get-StandardDeviation '96658.48'
+DEBUG: 2026-12-04T15:00:10.2696263+01:00 KODI Get-StandardDeviation '98282.57'
+DEBUG: 2026-12-04T15:00:10.2711583+01:00 KODI Get-StandardDeviation '99906.66'
+DEBUG: 2026-12-04T15:00:10.2730418+01:00 KODI Get-StandardDeviation '101530.75'
+DEBUG: 2026-12-04T15:00:10.2744239+01:00 KODI Get-StandardDeviation '103154.84'
+DEBUG: 2026-12-04T15:00:10.2759988+01:00 KODI Get-StandardDeviation '104778.93'
+DEBUG: 2026-12-04T15:00:10.2774455+01:00 KODI Get-StandardDeviation '106403.02'
+DEBUG: 2026-12-04T15:00:10.2786883+01:00 KODI Get-StandardDeviation '108027.11'
+DEBUG: 2026-12-04T15:00:10.2798525+01:00 KODI Get-StandardDeviation '109651.2'
+DEBUG: 2026-12-04T15:00:10.2826244+01:00 KODI Get-StandardDeviation '111275.29'
+DEBUG: 2026-12-04T15:00:10.2842113+01:00 KODI Get-StandardDeviation '112899.38'
+DEBUG: 2026-12-04T15:00:10.2856497+01:00 KODI Get-StandardDeviation '114523.47'
+DEBUG: 2026-12-04T15:00:10.2871592+01:00 KODI Get-StandardDeviation '116147.56'
+DEBUG: 2026-12-04T15:00:10.2886232+01:00 KODI Get-StandardDeviation '117771.65'
+DEBUG: 2026-12-04T15:00:10.2898984+01:00 KODI Get-StandardDeviation '119395.74'
+DEBUG: 2026-12-04T15:00:10.2910979+01:00 KODI Get-StandardDeviation '121019.83'
+DEBUG: 2026-12-04T15:00:10.2934256+01:00 KODI Get-StandardDeviation '122643.92'
+DEBUG: 2026-12-04T15:00:10.2946917+01:00 KODI Get-StandardDeviation '124268.01'
+DEBUG: 2026-12-04T15:00:10.2963692+01:00 KODI Get-StandardDeviation '125892.1'
+DEBUG: 2026-12-04T15:00:10.2980286+01:00 KODI Get-StandardDeviation '127516.19'
+DEBUG: 2026-12-04T15:00:10.3001843+01:00 KODI Get-StandardDeviation '129140.28'
+DEBUG: 2026-12-04T15:00:10.3018197+01:00 KODI Get-StandardDeviation '130764.37'
+DEBUG: 2026-12-04T15:00:10.3033880+01:00 KODI Get-StandardDeviation '132388.46'
+DEBUG: 2026-12-04T15:00:10.3049701+01:00 KODI Get-StandardDeviation '134012.55'
+DEBUG: 2026-12-04T15:00:10.3064122+01:00 KODI Get-StandardDeviation '135636.64'
+DEBUG: 2026-12-04T15:00:10.3080880+01:00 KODI Get-StandardDeviation '137260.73'
+DEBUG: 2026-12-04T15:00:10.3096233+01:00 KODI Get-StandardDeviation '138884.82'
+DEBUG: 2026-12-04T15:00:10.3108485+01:00 KODI Get-StandardDeviation '140508.91'
+DEBUG: 2026-12-04T15:00:10.3123886+01:00 KODI Get-StandardDeviation '142133'
+DEBUG: 2026-12-04T15:00:10.3136478+01:00 KODI Get-StandardDeviation Standard deviation (sample) '37.8904588080808' .
+VERBOSE: 2026-12-04T15:00:10.3160689+01:00 KODI Set-ValueStandardDeviation 'SystemWarning' '37.8904588080808'
+DEBUG: 2026-12-04T15:00:10.3340524+01:00 KODI Get-StandardDeviation Average '41.29' .
+DEBUG: 2026-12-04T15:00:10.3358656+01:00 KODI Get-StandardDeviation '204.2041'
+DEBUG: 2026-12-04T15:00:10.3375459+01:00 KODI Get-StandardDeviation '217.9682'
+DEBUG: 2026-12-04T15:00:10.3388260+01:00 KODI Get-StandardDeviation '531.6123'
+DEBUG: 2026-12-04T15:00:10.3402138+01:00 KODI Get-StandardDeviation '693.1564'
+DEBUG: 2026-12-04T15:00:10.3415962+01:00 KODI Get-StandardDeviation '972.3805'
+DEBUG: 2026-12-04T15:00:10.3428976+01:00 KODI Get-StandardDeviation '5159.7646'
+DEBUG: 2026-12-04T15:00:10.3445462+01:00 KODI Get-StandardDeviation '5321.3087'
+DEBUG: 2026-12-04T15:00:10.3462844+01:00 KODI Get-StandardDeviation '5982.3128'
+DEBUG: 2026-12-04T15:00:10.3488957+01:00 KODI Get-StandardDeviation '6198.6969'
+DEBUG: 2026-12-04T15:00:10.3503252+01:00 KODI Get-StandardDeviation '6292.981'
+DEBUG: 2026-12-04T15:00:10.3519662+01:00 KODI Get-StandardDeviation '6539.7851'
+DEBUG: 2026-12-04T15:00:10.3533935+01:00 KODI Get-StandardDeviation '6968.6892'
+DEBUG: 2026-12-04T15:00:10.3550096+01:00 KODI Get-StandardDeviation '7001.2933'
+DEBUG: 2026-12-04T15:00:10.3564147+01:00 KODI Get-StandardDeviation '7714.7174'
+DEBUG: 2026-12-04T15:00:10.3580278+01:00 KODI Get-StandardDeviation '7931.1015'
+DEBUG: 2026-12-04T15:00:10.3596359+01:00 KODI Get-StandardDeviation '8092.6456'
+DEBUG: 2026-12-04T15:00:10.3611722+01:00 KODI Get-StandardDeviation '8125.2497'
+DEBUG: 2026-12-04T15:00:10.3627812+01:00 KODI Get-StandardDeviation '8475.3138'
+DEBUG: 2026-12-04T15:00:10.3647619+01:00 KODI Get-StandardDeviation '8497.4979'
+DEBUG: 2026-12-04T15:00:10.3664968+01:00 KODI Get-StandardDeviation '8811.142'
+DEBUG: 2026-12-04T15:00:10.3681217+01:00 KODI Get-StandardDeviation '8925.8461'
+DEBUG: 2026-12-04T15:00:10.3696585+01:00 KODI Get-StandardDeviation '9275.9102'
+DEBUG: 2026-12-04T15:00:10.3710925+01:00 KODI Get-StandardDeviation '9320.9343'
+DEBUG: 2026-12-04T15:00:10.3727198+01:00 KODI Get-StandardDeviation '9537.3184'
+DEBUG: 2026-12-04T15:00:10.3744632+01:00 KODI Get-StandardDeviation '9925.8025'
+DEBUG: 2026-12-04T15:00:10.3758857+01:00 KODI Get-StandardDeviation '10113.7666'
+DEBUG: 2026-12-04T15:00:10.3770719+01:00 KODI Get-StandardDeviation '10158.7907'
+DEBUG: 2026-12-04T15:00:10.3783353+01:00 KODI Get-StandardDeviation '10295.9148'
+DEBUG: 2026-12-04T15:00:10.3799482+01:00 KODI Get-StandardDeviation '10303.2589'
+DEBUG: 2026-12-04T15:00:10.3817356+01:00 KODI Get-StandardDeviation '10464.803'
+DEBUG: 2026-12-04T15:00:10.3830520+01:00 KODI Get-StandardDeviation '10814.8671'
+DEBUG: 2026-12-04T15:00:10.3842874+01:00 KODI Get-StandardDeviation '11002.8312'
+DEBUG: 2026-12-04T15:00:10.3855335+01:00 KODI Get-StandardDeviation '11190.7953'
+DEBUG: 2026-12-04T15:00:10.3867547+01:00 KODI Get-StandardDeviation '11250.2394'
+DEBUG: 2026-12-04T15:00:10.3879939+01:00 KODI Get-StandardDeviation '11466.6235'
+DEBUG: 2026-12-04T15:00:10.3894193+01:00 KODI Get-StandardDeviation '11816.6876'
+DEBUG: 2026-12-04T15:00:10.3911018+01:00 KODI Get-StandardDeviation '12166.7517'
+DEBUG: 2026-12-04T15:00:10.3924821+01:00 KODI Get-StandardDeviation '12303.8758'
+DEBUG: 2026-12-04T15:00:10.3936999+01:00 KODI Get-StandardDeviation '12398.1599'
+DEBUG: 2026-12-04T15:00:10.3951080+01:00 KODI Get-StandardDeviation '12711.804'
+DEBUG: 2026-12-04T15:00:10.3963865+01:00 KODI Get-StandardDeviation '12771.2481'
+DEBUG: 2026-12-04T15:00:10.3981496+01:00 KODI Get-StandardDeviation '12782.0722'
+DEBUG: 2026-12-04T15:00:10.3994132+01:00 KODI Get-StandardDeviation '12782.1563'
+DEBUG: 2026-12-04T15:00:10.4007400+01:00 KODI Get-StandardDeviation '12896.8604'
+DEBUG: 2026-12-04T15:00:10.4019480+01:00 KODI Get-StandardDeviation '13210.5045'
+DEBUG: 2026-12-04T15:00:10.4038663+01:00 KODI Get-StandardDeviation '13255.5286'
+DEBUG: 2026-12-04T15:00:10.4051458+01:00 KODI Get-StandardDeviation '13370.2327'
+DEBUG: 2026-12-04T15:00:10.4063932+01:00 KODI Get-StandardDeviation '14009.8168'
+DEBUG: 2026-12-04T15:00:10.4077595+01:00 KODI Get-StandardDeviation '14649.4009'
+DEBUG: 2026-12-04T15:00:10.4090738+01:00 KODI Get-StandardDeviation '16354.265'
+DEBUG: 2026-12-04T15:00:10.4103309+01:00 KODI Get-StandardDeviation '18059.1291'
+DEBUG: 2026-12-04T15:00:10.4115121+01:00 KODI Get-StandardDeviation '19763.9932'
+DEBUG: 2026-12-04T15:00:10.4126747+01:00 KODI Get-StandardDeviation '21468.8573'
+DEBUG: 2026-12-04T15:00:10.4144692+01:00 KODI Get-StandardDeviation '23173.7214'
+DEBUG: 2026-12-04T15:00:10.4162346+01:00 KODI Get-StandardDeviation '24878.5855'
+DEBUG: 2026-12-04T15:00:10.4177139+01:00 KODI Get-StandardDeviation '25569.7496'
+DEBUG: 2026-12-04T15:00:10.4191889+01:00 KODI Get-StandardDeviation '25684.4537'
+DEBUG: 2026-12-04T15:00:10.4206277+01:00 KODI Get-StandardDeviation '29616.9978'
+DEBUG: 2026-12-04T15:00:10.4221492+01:00 KODI Get-StandardDeviation '33425.1219'
+DEBUG: 2026-12-04T15:00:10.4235951+01:00 KODI Get-StandardDeviation '33500.986'
+DEBUG: 2026-12-04T15:00:10.4250320+01:00 KODI Get-StandardDeviation '33560.4301'
+DEBUG: 2026-12-04T15:00:10.4266308+01:00 KODI Get-StandardDeviation '33989.3342'
+DEBUG: 2026-12-04T15:00:10.4280655+01:00 KODI Get-StandardDeviation '34236.1383'
+DEBUG: 2026-12-04T15:00:10.4299114+01:00 KODI Get-StandardDeviation '39817.7224'
+DEBUG: 2026-12-04T15:00:10.4315806+01:00 KODI Get-StandardDeviation '44538.7865'
+DEBUG: 2026-12-04T15:00:10.4330261+01:00 KODI Get-StandardDeviation '47985.6506'
+DEBUG: 2026-12-04T15:00:10.4345493+01:00 KODI Get-StandardDeviation '60915.6147'
+DEBUG: 2026-12-04T15:00:10.4361190+01:00 KODI Get-StandardDeviation '75486.5188'
+DEBUG: 2026-12-04T15:00:10.4376061+01:00 KODI Get-StandardDeviation '80919.6829'
+DEBUG: 2026-12-04T15:00:10.4391102+01:00 KODI Get-StandardDeviation '86062.007'
+DEBUG: 2026-12-04T15:00:10.4405792+01:00 KODI Get-StandardDeviation '103409.5311'
+DEBUG: 2026-12-04T15:00:10.4420948+01:00 KODI Get-StandardDeviation '105114.3952'
+DEBUG: 2026-12-04T15:00:10.4436409+01:00 KODI Get-StandardDeviation '106819.2593'
+DEBUG: 2026-12-04T15:00:10.4455117+01:00 KODI Get-StandardDeviation '108524.1234'
+DEBUG: 2026-12-04T15:00:10.4469939+01:00 KODI Get-StandardDeviation '110228.9875'
+DEBUG: 2026-12-04T15:00:10.4494654+01:00 KODI Get-StandardDeviation '111933.8516'
+DEBUG: 2026-12-04T15:00:10.4509517+01:00 KODI Get-StandardDeviation '113638.7157'
+DEBUG: 2026-12-04T15:00:10.4523435+01:00 KODI Get-StandardDeviation '115343.5798'
+DEBUG: 2026-12-04T15:00:10.4537207+01:00 KODI Get-StandardDeviation '117048.4439'
+DEBUG: 2026-12-04T15:00:10.4552738+01:00 KODI Get-StandardDeviation '118753.308'
+DEBUG: 2026-12-04T15:00:10.4568029+01:00 KODI Get-StandardDeviation '120458.1721'
+DEBUG: 2026-12-04T15:00:10.4581554+01:00 KODI Get-StandardDeviation '122163.0362'
+DEBUG: 2026-12-04T15:00:10.4594894+01:00 KODI Get-StandardDeviation '123867.9003'
+DEBUG: 2026-12-04T15:00:10.4607385+01:00 KODI Get-StandardDeviation '125572.7644'
+DEBUG: 2026-12-04T15:00:10.4621191+01:00 KODI Get-StandardDeviation '127277.6285'
+DEBUG: 2026-12-04T15:00:10.4638430+01:00 KODI Get-StandardDeviation '128982.4926'
+DEBUG: 2026-12-04T15:00:10.4654955+01:00 KODI Get-StandardDeviation '130687.3567'
+DEBUG: 2026-12-04T15:00:10.4667101+01:00 KODI Get-StandardDeviation '132392.2208'
+DEBUG: 2026-12-04T15:00:10.4679482+01:00 KODI Get-StandardDeviation '134097.0849'
+DEBUG: 2026-12-04T15:00:10.4692101+01:00 KODI Get-StandardDeviation '135801.949'
+DEBUG: 2026-12-04T15:00:10.4704551+01:00 KODI Get-StandardDeviation '137506.8131'
+DEBUG: 2026-12-04T15:00:10.4717299+01:00 KODI Get-StandardDeviation '139211.6772'
+DEBUG: 2026-12-04T15:00:10.4730878+01:00 KODI Get-StandardDeviation '140916.5413'
+DEBUG: 2026-12-04T15:00:10.4747821+01:00 KODI Get-StandardDeviation '142621.4054'
+DEBUG: 2026-12-04T15:00:10.4763317+01:00 KODI Get-StandardDeviation '144326.2695'
+DEBUG: 2026-12-04T15:00:10.4778922+01:00 KODI Get-StandardDeviation '146031.1336'
+DEBUG: 2026-12-04T15:00:10.4796976+01:00 KODI Get-StandardDeviation '147735.9977'
+DEBUG: 2026-12-04T15:00:10.4821543+01:00 KODI Get-StandardDeviation '149440.8618'
+DEBUG: 2026-12-04T15:00:10.4836370+01:00 KODI Get-StandardDeviation '151145.7259'
+DEBUG: 2026-12-04T15:00:10.4852495+01:00 KODI Get-StandardDeviation '152850.59'
+DEBUG: 2026-12-04T15:00:10.4867840+01:00 KODI Get-StandardDeviation Standard deviation (sample) '39.2930700446702' .
+VERBOSE: 2026-12-04T15:00:10.4884686+01:00 KODI Set-ValueStandardDeviation 'ApplicationWarning' '39.2930700446702'
+DEBUG: 2026-12-04T15:00:10.5040860+01:00 KODI Get-StandardDeviation Average '47.79' .
+DEBUG: 2026-12-04T15:00:10.5054429+01:00 KODI Get-StandardDeviation '0.624099999999999'
+DEBUG: 2026-12-04T15:00:10.5066408+01:00 KODI Get-StandardDeviation '231.9682'
+DEBUG: 2026-12-04T15:00:10.5076920+01:00 KODI Get-StandardDeviation '259.1123'
+DEBUG: 2026-12-04T15:00:10.5089112+01:00 KODI Get-StandardDeviation '461.0364'
+DEBUG: 2026-12-04T15:00:10.5110520+01:00 KODI Get-StandardDeviation '565.2805'
+DEBUG: 2026-12-04T15:00:10.5121956+01:00 KODI Get-StandardDeviation '7160.3446'
+DEBUG: 2026-12-04T15:00:10.5135672+01:00 KODI Get-StandardDeviation '7170.6487'
+DEBUG: 2026-12-04T15:00:10.5159310+01:00 KODI Get-StandardDeviation '7188.3728'
+DEBUG: 2026-12-04T15:00:10.5173526+01:00 KODI Get-StandardDeviation '7362.8769'
+DEBUG: 2026-12-04T15:00:10.5184121+01:00 KODI Get-StandardDeviation '7771.321'
+DEBUG: 2026-12-04T15:00:10.5194248+01:00 KODI Get-StandardDeviation '7771.3651'
+DEBUG: 2026-12-04T15:00:10.5205517+01:00 KODI Get-StandardDeviation '7798.5092'
+DEBUG: 2026-12-04T15:00:10.5217351+01:00 KODI Get-StandardDeviation '8167.5333'
+DEBUG: 2026-12-04T15:00:10.5227687+01:00 KODI Get-StandardDeviation '8316.6174'
+DEBUG: 2026-12-04T15:00:10.5241738+01:00 KODI Get-StandardDeviation '8368.6015'
+DEBUG: 2026-12-04T15:00:10.5254127+01:00 KODI Get-StandardDeviation '8599.9456'
+DEBUG: 2026-12-04T15:00:10.5265164+01:00 KODI Get-StandardDeviation '8684.7697'
+DEBUG: 2026-12-04T15:00:10.5275559+01:00 KODI Get-StandardDeviation '9016.3738'
+DEBUG: 2026-12-04T15:00:10.5289536+01:00 KODI Get-StandardDeviation '9021.2579'
+DEBUG: 2026-12-04T15:00:10.5301770+01:00 KODI Get-StandardDeviation '9317.442'
+DEBUG: 2026-12-04T15:00:10.5323189+01:00 KODI Get-StandardDeviation '9344.5861'
+DEBUG: 2026-12-04T15:00:10.5338061+01:00 KODI Get-StandardDeviation '9713.6102'
+DEBUG: 2026-12-04T15:00:10.5351193+01:00 KODI Get-StandardDeviation '9817.8543'
+DEBUG: 2026-12-04T15:00:10.5363124+01:00 KODI Get-StandardDeviation '9922.0984'
+DEBUG: 2026-12-04T15:00:10.5374421+01:00 KODI Get-StandardDeviation '10153.4425'
+DEBUG: 2026-12-04T15:00:10.5385197+01:00 KODI Get-StandardDeviation '10522.4666'
+DEBUG: 2026-12-04T15:00:10.5398224+01:00 KODI Get-StandardDeviation '10607.2907'
+DEBUG: 2026-12-04T15:00:10.5409438+01:00 KODI Get-StandardDeviation '10781.7948'
+DEBUG: 2026-12-04T15:00:10.5420408+01:00 KODI Get-StandardDeviation '10886.0389'
+DEBUG: 2026-12-04T15:00:10.5432091+01:00 KODI Get-StandardDeviation '11148.803'
+DEBUG: 2026-12-04T15:00:10.5443501+01:00 KODI Get-StandardDeviation '11175.9471'
+DEBUG: 2026-12-04T15:00:10.5454053+01:00 KODI Get-StandardDeviation '11243.3512'
+DEBUG: 2026-12-04T15:00:10.5466573+01:00 KODI Get-StandardDeviation '11295.3353'
+DEBUG: 2026-12-04T15:00:10.5490581+01:00 KODI Get-StandardDeviation '11558.0994'
+DEBUG: 2026-12-04T15:00:10.5506850+01:00 KODI Get-StandardDeviation '11653.9435'
+DEBUG: 2026-12-04T15:00:10.5518731+01:00 KODI Get-StandardDeviation '11803.0276'
+DEBUG: 2026-12-04T15:00:10.5532112+01:00 KODI Get-StandardDeviation '11907.2717'
+DEBUG: 2026-12-04T15:00:10.5546973+01:00 KODI Get-StandardDeviation '13010.1758'
+DEBUG: 2026-12-04T15:00:10.5559352+01:00 KODI Get-StandardDeviation '13017.9599'
+DEBUG: 2026-12-04T15:00:10.5569485+01:00 KODI Get-StandardDeviation '13056.524'
+DEBUG: 2026-12-04T15:00:10.5580201+01:00 KODI Get-StandardDeviation '13205.6081'
+DEBUG: 2026-12-04T15:00:10.5591107+01:00 KODI Get-StandardDeviation '13501.7922'
+DEBUG: 2026-12-04T15:00:10.5601389+01:00 KODI Get-StandardDeviation '13502.4163'
+DEBUG: 2026-12-04T15:00:10.5611461+01:00 KODI Get-StandardDeviation '13628.0804'
+DEBUG: 2026-12-04T15:00:10.5621323+01:00 KODI Get-StandardDeviation '13695.4845'
+DEBUG: 2026-12-04T15:00:10.5634051+01:00 KODI Get-StandardDeviation '14064.5086'
+DEBUG: 2026-12-04T15:00:10.5652741+01:00 KODI Get-StandardDeviation '14168.7527'
+DEBUG: 2026-12-04T15:00:10.5664565+01:00 KODI Get-StandardDeviation '14833.8768'
+DEBUG: 2026-12-04T15:00:10.5676734+01:00 KODI Get-StandardDeviation '15115.7809'
+DEBUG: 2026-12-04T15:00:10.5693760+01:00 KODI Get-StandardDeviation '16190.965'
+DEBUG: 2026-12-04T15:00:10.5706230+01:00 KODI Get-StandardDeviation '18108.5291'
+DEBUG: 2026-12-04T15:00:10.5717147+01:00 KODI Get-StandardDeviation '19389.4532'
+DEBUG: 2026-12-04T15:00:10.5727157+01:00 KODI Get-StandardDeviation '21673.3373'
+DEBUG: 2026-12-04T15:00:10.5737325+01:00 KODI Get-StandardDeviation '23419.7414'
+DEBUG: 2026-12-04T15:00:10.5746729+01:00 KODI Get-StandardDeviation '24630.0855'
+DEBUG: 2026-12-04T15:00:10.5756107+01:00 KODI Get-StandardDeviation '24879.4096'
+DEBUG: 2026-12-04T15:00:10.5765950+01:00 KODI Get-StandardDeviation '24917.9737'
+DEBUG: 2026-12-04T15:00:10.5776211+01:00 KODI Get-StandardDeviation '30574.5178'
+DEBUG: 2026-12-04T15:00:10.5785899+01:00 KODI Get-StandardDeviation '38180.1019'
+DEBUG: 2026-12-04T15:00:10.5797106+01:00 KODI Get-StandardDeviation '38382.026'
+DEBUG: 2026-12-04T15:00:10.5889817+01:00 KODI Get-StandardDeviation '38968.1501'
+DEBUG: 2026-12-04T15:00:10.5901982+01:00 KODI Get-StandardDeviation '39708.5342'
+DEBUG: 2026-12-04T15:00:10.5916366+01:00 KODI Get-StandardDeviation '40158.3983'
+DEBUG: 2026-12-04T15:00:10.5929839+01:00 KODI Get-StandardDeviation '47419.1424'
+DEBUG: 2026-12-04T15:00:10.5941054+01:00 KODI Get-StandardDeviation '54851.3065'
+DEBUG: 2026-12-04T15:00:10.5951719+01:00 KODI Get-StandardDeviation '62989.1506'
+DEBUG: 2026-12-04T15:00:10.5961968+01:00 KODI Get-StandardDeviation '88336.9747'
+DEBUG: 2026-12-04T15:00:10.5971587+01:00 KODI Get-StandardDeviation '113367.3788'
+DEBUG: 2026-12-04T15:00:10.5991309+01:00 KODI Get-StandardDeviation '120628.1229'
+DEBUG: 2026-12-04T15:00:10.6002011+01:00 KODI Get-StandardDeviation '126135.247'
+DEBUG: 2026-12-04T15:00:10.6012719+01:00 KODI Get-StandardDeviation '141315.9511'
+DEBUG: 2026-12-04T15:00:10.6022786+01:00 KODI Get-StandardDeviation '143599.8352'
+DEBUG: 2026-12-04T15:00:10.6034144+01:00 KODI Get-StandardDeviation '145883.7193'
+DEBUG: 2026-12-04T15:00:10.6046502+01:00 KODI Get-StandardDeviation '148167.6034'
+DEBUG: 2026-12-04T15:00:10.6057611+01:00 KODI Get-StandardDeviation '150451.4875'
+DEBUG: 2026-12-04T15:00:10.6067853+01:00 KODI Get-StandardDeviation '152735.3716'
+DEBUG: 2026-12-04T15:00:10.6078022+01:00 KODI Get-StandardDeviation '155019.2557'
+DEBUG: 2026-12-04T15:00:10.6088199+01:00 KODI Get-StandardDeviation '157303.1398'
+DEBUG: 2026-12-04T15:00:10.6098330+01:00 KODI Get-StandardDeviation '159587.0239'
+DEBUG: 2026-12-04T15:00:10.6109046+01:00 KODI Get-StandardDeviation '161870.908'
+DEBUG: 2026-12-04T15:00:10.6119211+01:00 KODI Get-StandardDeviation '164154.7921'
+DEBUG: 2026-12-04T15:00:10.6128864+01:00 KODI Get-StandardDeviation '166438.6762'
+DEBUG: 2026-12-04T15:00:10.6146009+01:00 KODI Get-StandardDeviation '168722.5603'
+DEBUG: 2026-12-04T15:00:10.6158329+01:00 KODI Get-StandardDeviation '171006.4444'
+DEBUG: 2026-12-04T15:00:10.6168947+01:00 KODI Get-StandardDeviation '173290.3285'
+DEBUG: 2026-12-04T15:00:10.6178896+01:00 KODI Get-StandardDeviation '175574.2126'
+DEBUG: 2026-12-04T15:00:10.6189117+01:00 KODI Get-StandardDeviation '177858.0967'
+DEBUG: 2026-12-04T15:00:10.6199243+01:00 KODI Get-StandardDeviation '180141.9808'
+DEBUG: 2026-12-04T15:00:10.6210802+01:00 KODI Get-StandardDeviation '182425.8649'
+DEBUG: 2026-12-04T15:00:10.6223152+01:00 KODI Get-StandardDeviation '184709.749'
+DEBUG: 2026-12-04T15:00:10.6234158+01:00 KODI Get-StandardDeviation '186993.6331'
+DEBUG: 2026-12-04T15:00:10.6244521+01:00 KODI Get-StandardDeviation '189277.5172'
+DEBUG: 2026-12-04T15:00:10.6254608+01:00 KODI Get-StandardDeviation '191561.4013'
+DEBUG: 2026-12-04T15:00:10.6264672+01:00 KODI Get-StandardDeviation '193845.2854'
+DEBUG: 2026-12-04T15:00:10.6274899+01:00 KODI Get-StandardDeviation '196129.1695'
+DEBUG: 2026-12-04T15:00:10.6284361+01:00 KODI Get-StandardDeviation '198413.0536'
+DEBUG: 2026-12-04T15:00:10.6296513+01:00 KODI Get-StandardDeviation '200696.9377'
+DEBUG: 2026-12-04T15:00:10.6307970+01:00 KODI Get-StandardDeviation '202980.8218'
+DEBUG: 2026-12-04T15:00:10.6322195+01:00 KODI Get-StandardDeviation '205264.7059'
+DEBUG: 2026-12-04T15:00:10.6332679+01:00 KODI Get-StandardDeviation '207548.59'
+DEBUG: 2026-12-04T15:00:10.6342788+01:00 KODI Get-StandardDeviation Standard deviation (sample) '45.7870113027745' .
+VERBOSE: 2026-12-04T15:00:10.6352376+01:00 KODI Set-ValueStandardDeviation 'SystemInformation' '45.7870113027745'
+DEBUG: 2026-12-04T15:00:10.6480496+01:00 KODI Get-StandardDeviation Average '43.63' .
+DEBUG: 2026-12-04T15:00:10.6497437+01:00 KODI Get-StandardDeviation '185.7769'
+DEBUG: 2026-12-04T15:00:10.6508677+01:00 KODI Get-StandardDeviation '187.6538'
+DEBUG: 2026-12-04T15:00:10.6519149+01:00 KODI Get-StandardDeviation '228.2307'
+DEBUG: 2026-12-04T15:00:10.6529346+01:00 KODI Get-StandardDeviation '496.2076'
+DEBUG: 2026-12-04T15:00:10.6539501+01:00 KODI Get-StandardDeviation '550.5245'
+DEBUG: 2026-12-04T15:00:10.6549577+01:00 KODI Get-StandardDeviation '658.0614'
+DEBUG: 2026-12-04T15:00:10.6560039+01:00 KODI Get-StandardDeviation '745.8583'
+DEBUG: 2026-12-04T15:00:10.6572569+01:00 KODI Get-StandardDeviation '815.9152'
+DEBUG: 2026-12-04T15:00:10.6586827+01:00 KODI Get-StandardDeviation '1022.4121'
+DEBUG: 2026-12-04T15:00:10.6616426+01:00 KODI Get-StandardDeviation '1717.789'
+DEBUG: 2026-12-04T15:00:10.6628062+01:00 KODI Get-StandardDeviation '1729.1459'
+DEBUG: 2026-12-04T15:00:10.6638827+01:00 KODI Get-StandardDeviation '1836.6828'
+DEBUG: 2026-12-04T15:00:10.6659135+01:00 KODI Get-StandardDeviation '2015.4397'
+DEBUG: 2026-12-04T15:00:10.6673686+01:00 KODI Get-StandardDeviation '2017.3166'
+DEBUG: 2026-12-04T15:00:10.6684475+01:00 KODI Get-StandardDeviation '2196.0735'
+DEBUG: 2026-12-04T15:00:10.6694585+01:00 KODI Get-StandardDeviation '2497.7904'
+DEBUG: 2026-12-04T15:00:10.6704961+01:00 KODI Get-StandardDeviation '2912.7273'
+DEBUG: 2026-12-04T15:00:10.6715502+01:00 KODI Get-StandardDeviation '3148.9642'
+DEBUG: 2026-12-04T15:00:10.6733299+01:00 KODI Get-StandardDeviation '3355.4611'
+DEBUG: 2026-12-04T15:00:10.6744202+01:00 KODI Get-StandardDeviation '3462.998'
+DEBUG: 2026-12-04T15:00:10.6758252+01:00 KODI Get-StandardDeviation '3533.0549'
+DEBUG: 2026-12-04T15:00:10.6772787+01:00 KODI Get-StandardDeviation '3603.1118'
+DEBUG: 2026-12-04T15:00:10.6783437+01:00 KODI Get-StandardDeviation '3781.8687'
+DEBUG: 2026-12-04T15:00:10.6793314+01:00 KODI Get-StandardDeviation '4049.8456'
+DEBUG: 2026-12-04T15:00:10.6803358+01:00 KODI Get-StandardDeviation '4202.8625'
+DEBUG: 2026-12-04T15:00:10.6822982+01:00 KODI Get-StandardDeviation '4470.8394'
+DEBUG: 2026-12-04T15:00:10.6836960+01:00 KODI Get-StandardDeviation '4649.5963'
+DEBUG: 2026-12-04T15:00:10.6847339+01:00 KODI Get-StandardDeviation '4778.8732'
+DEBUG: 2026-12-04T15:00:10.6857619+01:00 KODI Get-StandardDeviation '4985.3701'
+DEBUG: 2026-12-04T15:00:10.6867973+01:00 KODI Get-StandardDeviation '5114.647'
+DEBUG: 2026-12-04T15:00:10.6878093+01:00 KODI Get-StandardDeviation '5350.8839'
+DEBUG: 2026-12-04T15:00:10.6888540+01:00 KODI Get-StandardDeviation '5420.9408'
+DEBUG: 2026-12-04T15:00:10.6898401+01:00 KODI Get-StandardDeviation '5688.9177'
+DEBUG: 2026-12-04T15:00:10.6909200+01:00 KODI Get-StandardDeviation '6026.3746'
+DEBUG: 2026-12-04T15:00:10.6919601+01:00 KODI Get-StandardDeviation '6066.9515'
+DEBUG: 2026-12-04T15:00:10.6933274+01:00 KODI Get-StandardDeviation '6154.7484'
+DEBUG: 2026-12-04T15:00:10.6945299+01:00 KODI Get-StandardDeviation '6262.2853'
+DEBUG: 2026-12-04T15:00:10.6955439+01:00 KODI Get-StandardDeviation '6441.0422'
+DEBUG: 2026-12-04T15:00:10.6965783+01:00 KODI Get-StandardDeviation '6495.3591'
+DEBUG: 2026-12-04T15:00:10.6985802+01:00 KODI Get-StandardDeviation '6506.716'
+DEBUG: 2026-12-04T15:00:10.6996901+01:00 KODI Get-StandardDeviation '7007.1329'
+DEBUG: 2026-12-04T15:00:10.7007536+01:00 KODI Get-StandardDeviation '7382.3298'
+DEBUG: 2026-12-04T15:00:10.7018568+01:00 KODI Get-StandardDeviation '7650.3067'
+DEBUG: 2026-12-04T15:00:10.7028606+01:00 KODI Get-StandardDeviation '7987.7636'
+DEBUG: 2026-12-04T15:00:10.7038950+01:00 KODI Get-StandardDeviation '8140.7805'
+DEBUG: 2026-12-04T15:00:10.7049120+01:00 KODI Get-StandardDeviation '8408.7574'
+DEBUG: 2026-12-04T15:00:10.7058968+01:00 KODI Get-StandardDeviation '8710.4743'
+DEBUG: 2026-12-04T15:00:10.7069054+01:00 KODI Get-StandardDeviation '9317.1112'
+DEBUG: 2026-12-04T15:00:10.7078883+01:00 KODI Get-StandardDeviation '10887.6481'
+DEBUG: 2026-12-04T15:00:10.7088438+01:00 KODI Get-StandardDeviation '12379.925'
+DEBUG: 2026-12-04T15:00:10.7099282+01:00 KODI Get-StandardDeviation '14112.9819'
+DEBUG: 2026-12-04T15:00:10.7114048+01:00 KODI Get-StandardDeviation '15382.4788'
+DEBUG: 2026-12-04T15:00:10.7126172+01:00 KODI Get-StandardDeviation '17286.0557'
+DEBUG: 2026-12-04T15:00:10.7138954+01:00 KODI Get-StandardDeviation '18856.5926'
+DEBUG: 2026-12-04T15:00:10.7155986+01:00 KODI Get-StandardDeviation '20126.0895'
+DEBUG: 2026-12-04T15:00:10.7170954+01:00 KODI Get-StandardDeviation '20593.9464'
+DEBUG: 2026-12-04T15:00:10.7181509+01:00 KODI Get-StandardDeviation '20648.2633'
+DEBUG: 2026-12-04T15:00:10.7191413+01:00 KODI Get-StandardDeviation '24538.2802'
+DEBUG: 2026-12-04T15:00:10.7201853+01:00 KODI Get-StandardDeviation '28943.2571'
+DEBUG: 2026-12-04T15:00:10.7211848+01:00 KODI Get-StandardDeviation '29318.454'
+DEBUG: 2026-12-04T15:00:10.7222300+01:00 KODI Get-StandardDeviation '30366.2709'
+DEBUG: 2026-12-04T15:00:10.7231954+01:00 KODI Get-StandardDeviation '30545.0278'
+DEBUG: 2026-12-04T15:00:10.7241910+01:00 KODI Get-StandardDeviation '30632.8247'
+DEBUG: 2026-12-04T15:00:10.7251800+01:00 KODI Get-StandardDeviation '35037.8016'
+DEBUG: 2026-12-04T15:00:10.7261432+01:00 KODI Get-StandardDeviation '40870.1785'
+DEBUG: 2026-12-04T15:00:10.7272499+01:00 KODI Get-StandardDeviation '47329.5154'
+DEBUG: 2026-12-04T15:00:10.7282938+01:00 KODI Get-StandardDeviation '68172.2123'
+DEBUG: 2026-12-04T15:00:10.7296921+01:00 KODI Get-StandardDeviation '88157.6892'
+DEBUG: 2026-12-04T15:00:10.7317412+01:00 KODI Get-StandardDeviation '94778.7661'
+DEBUG: 2026-12-04T15:00:10.7328680+01:00 KODI Get-StandardDeviation '101563.583'
+DEBUG: 2026-12-04T15:00:10.7338793+01:00 KODI Get-StandardDeviation '120987.5799'
+DEBUG: 2026-12-04T15:00:10.7348879+01:00 KODI Get-StandardDeviation '122891.1568'
+DEBUG: 2026-12-04T15:00:10.7358954+01:00 KODI Get-StandardDeviation '124794.7337'
+DEBUG: 2026-12-04T15:00:10.7375740+01:00 KODI Get-StandardDeviation '126698.3106'
+DEBUG: 2026-12-04T15:00:10.7386419+01:00 KODI Get-StandardDeviation '128601.8875'
+DEBUG: 2026-12-04T15:00:10.7396301+01:00 KODI Get-StandardDeviation '130505.4644'
+DEBUG: 2026-12-04T15:00:10.7406563+01:00 KODI Get-StandardDeviation '132409.0413'
+DEBUG: 2026-12-04T15:00:10.7416179+01:00 KODI Get-StandardDeviation '134312.6182'
+DEBUG: 2026-12-04T15:00:10.7426072+01:00 KODI Get-StandardDeviation '136216.1951'
+DEBUG: 2026-12-04T15:00:10.7435947+01:00 KODI Get-StandardDeviation '138119.772'
+DEBUG: 2026-12-04T15:00:10.7446435+01:00 KODI Get-StandardDeviation '140023.3489'
+DEBUG: 2026-12-04T15:00:10.7459911+01:00 KODI Get-StandardDeviation '141926.9258'
+DEBUG: 2026-12-04T15:00:10.7477591+01:00 KODI Get-StandardDeviation '143830.5027'
+DEBUG: 2026-12-04T15:00:10.7490729+01:00 KODI Get-StandardDeviation '145734.0796'
+DEBUG: 2026-12-04T15:00:10.7501467+01:00 KODI Get-StandardDeviation '147637.6565'
+DEBUG: 2026-12-04T15:00:10.7512198+01:00 KODI Get-StandardDeviation '149541.2334'
+DEBUG: 2026-12-04T15:00:10.7522017+01:00 KODI Get-StandardDeviation '151444.8103'
+DEBUG: 2026-12-04T15:00:10.7534134+01:00 KODI Get-StandardDeviation '153348.3872'
+DEBUG: 2026-12-04T15:00:10.7545947+01:00 KODI Get-StandardDeviation '155251.9641'
+DEBUG: 2026-12-04T15:00:10.7556407+01:00 KODI Get-StandardDeviation '157155.541'
+DEBUG: 2026-12-04T15:00:10.7566491+01:00 KODI Get-StandardDeviation '159059.1179'
+DEBUG: 2026-12-04T15:00:10.7576217+01:00 KODI Get-StandardDeviation '160962.6948'
+DEBUG: 2026-12-04T15:00:10.7586205+01:00 KODI Get-StandardDeviation '162866.2717'
+DEBUG: 2026-12-04T15:00:10.7595881+01:00 KODI Get-StandardDeviation '164769.8486'
+DEBUG: 2026-12-04T15:00:10.7605419+01:00 KODI Get-StandardDeviation '166673.4255'
+DEBUG: 2026-12-04T15:00:10.7617525+01:00 KODI Get-StandardDeviation '168577.0024'
+DEBUG: 2026-12-04T15:00:10.7629960+01:00 KODI Get-StandardDeviation '170480.5793'
+DEBUG: 2026-12-04T15:00:10.7650988+01:00 KODI Get-StandardDeviation '172384.1562'
+DEBUG: 2026-12-04T15:00:10.7664645+01:00 KODI Get-StandardDeviation '174287.7331'
+DEBUG: 2026-12-04T15:00:10.7675422+01:00 KODI Get-StandardDeviation '176191.31'
+DEBUG: 2026-12-04T15:00:10.7685729+01:00 KODI Get-StandardDeviation Standard deviation (sample) '42.1866116442196' .
+VERBOSE: 2026-12-04T15:00:10.7695546+01:00 KODI Set-ValueStandardDeviation 'ApplicationInformation' '42.1866116442196'
+VERBOSE: 2026-12-04T15:00:10.7727779+01:00 KODI Write-StandardDeviation 2026-12-04_1445,44.4722351245099,42.2157649235544,22.2410554033424,37.8904588080808,39.2930700446702,45.7870113027745,42.1866116442196 .
+VERBOSE: 2026-12-04T15:00:10.7750125+01:00 KODI Write-StandardDeviation Data appended to C:\SCRIPTS\Get-WinEventLogParallel\CSV\StandardDeviation.csv .
+VERBOSE: 2026-12-04T15:00:10.8829963+01:00 KODI Write-SummaryFile Read cliXML file 'C:\SCRIPTS\Get-WinEventLogParallel\cliXML\SystemError_2026-12-04_1445_KODI.cliXML' .
+DEBUG: 2026-12-04T15:00:10.8935870+01:00 KODI Set-Count 'SystemError' == '0' .
+VERBOSE: 2026-12-04T15:00:10.9628010+01:00 KODI Write-SummaryFile Read cliXML file 'C:\SCRIPTS\Get-WinEventLogParallel\cliXML\ApplicationError_2026-12-04_1445_KODI.cliXML' .
+DEBUG: 2026-12-04T15:00:10.9644829+01:00 KODI Set-Count 'ApplicationError' == '0' .
+VERBOSE: 2026-12-04T15:00:11.0359167+01:00 KODI Write-SummaryFile Read cliXML file 'C:\SCRIPTS\Get-WinEventLogParallel\cliXML\Security_2026-12-04_1445_KODI.cliXML' .
+DEBUG: 2026-12-04T15:00:11.0399295+01:00 KODI Set-Count 'Security' == '30' .
+VERBOSE: 2026-12-04T15:00:11.1024594+01:00 KODI Write-SummaryFile Read cliXML file 'C:\SCRIPTS\Get-WinEventLogParallel\cliXML\SystemWarning_2026-12-04_1445_KODI.cliXML' .
+DEBUG: 2026-12-04T15:00:11.1040177+01:00 KODI Set-Count 'SystemWarning' == '0' .
+VERBOSE: 2026-12-04T15:00:11.1635284+01:00 KODI Write-SummaryFile Read cliXML file 'C:\SCRIPTS\Get-WinEventLogParallel\cliXML\ApplicationWarning_2026-12-04_1445_KODI.cliXML' .
+DEBUG: 2026-12-04T15:00:11.1652382+01:00 KODI Set-Count 'ApplicationWarning' == '0' .
+VERBOSE: 2026-12-04T15:00:11.2371639+01:00 KODI Write-SummaryFile Read cliXML file 'C:\SCRIPTS\Get-WinEventLogParallel\cliXML\SystemInformation_2026-12-04_1445_KODI.cliXML' .
+DEBUG: 2026-12-04T15:00:11.2389669+01:00 KODI Set-Count 'SystemInformation' == '0' .
+VERBOSE: 2026-12-04T15:00:11.3007082+01:00 KODI Write-SummaryFile Read cliXML file 'C:\SCRIPTS\Get-WinEventLogParallel\cliXML\ApplicationInformation_2026-12-04_1445_KODI.cliXML' .
+DEBUG: 2026-12-04T15:00:11.3023193+01:00 KODI Set-Count 'ApplicationInformation' == '0' .
+VERBOSE: 2026-12-04T15:00:11.3039100+01:00 KODI Write-SummaryFile Summary data--> {
+  "System": {
+    "Error": {
+      "Count": 0
+    },
+    "Warning": {
+      "Count": 0
+    },
+    "Information": {
+      "Count": 0
+    }
+  },
+  "FQDN": null,
+  "DateTime": "2026-12-04_1445",
+  "Application": {
+    "Error": {
+      "Count": 0
+    },
+    "Warning": {
+      "Count": 0
+    },
+    "Information": {
+      "Count": 0
+    }
+  },
+  "Security": {
+    "Count": 30
+  }
+} .
+VERBOSE: 2026-12-04T15:00:11.3083874+01:00 KODI Write-SummaryFile Summary --> 'C:\SCRIPTS\Get-WinEventLogParallel\Summary\Summary_2026-12-04_1445.json' .
+DEBUG: 2026-12-04T15:00:11.3099641+01:00 KODI Test-IsMidnight == false .
+VERBOSE: 2026-12-04T15:00:11.3116353+01:00 KODI post.ps1 Script executed in 10413 [ms] with 4 error/s .
+**********************
+PowerShell transcript end
+End time: 20261204150011
+**********************

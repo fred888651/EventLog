@@ -1,8 +1,8 @@
 # Read latest cliXML files, for all types, write event count to summary json file
 Function Write-SummaryFile{
-			
+
 			Function Set-Count{
-							
+
 							Switch($eType){
 
 								{$_ -eq 'SystemError'}
@@ -153,9 +153,9 @@ Function Write-SummaryFile{
 								}
 
 							} # Switch
-						
-						} #Function Set-Count 
-			
+
+						} #Function Set-Count
+
 			# Summary storage object
 			$Summary = @{
 
@@ -199,30 +199,30 @@ Function Write-SummaryFile{
 				) | foreach-object -process{
 
 					Try{
-						
+
 						$eType = $_
-						
+
 						$eFile = (Get-ChildItem -Path $dataDir -File -Filter "*$($eType)*.cliXML" -EA STOP | select-object creationtime,length,fullname | sort-object creationTime -descending | select-object -first 1).FullName
-						
+
 						$o = Import-cliXML -Path $eFile -EA STOP
-						
+
 						Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Read cliXML file '$($eFile)' ."
-						
-						
+
+
 					}
 					Catch{
-						
+
 						write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Failed to read cliXML file '$($eFile)' ."
 						write-Error $_
-					
+
 					}
 					Finally{
-						
-						Set-Count 
-					
+
+						Set-Count
+
 				}
 			}# Foreach
-			
+
 		$o = $null
 
 	$SummaryFile = Join-Path $SummaryDir "Summary_$($start2).json"
@@ -230,8 +230,8 @@ Function Write-SummaryFile{
 	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Summary data--> $($($Summary | ConvertTo-Json)) ."
 
 	Try{
-		
-		
+
+
 		$Summary | ConvertTo-Json | out-file $SummaryFile -encoding UTF8 -Force -Confirm:$false -EA STOP
 		write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Summary --> '$($SummaryFile)' ."
 

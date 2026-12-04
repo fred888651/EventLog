@@ -2,12 +2,14 @@ function New-EventPieChartSvg {
 
     [CmdletBinding()]
     PARAM(
-
-		[Parameter(Mandatory=$false)]
-        [string]$CsvPath = $csvFileName ,
-
-        [Parameter(Mandatory=$false)]
-        [string]$SvgPath = $GraphDir ,
+		
+		# Input full name 
+		[Parameter(Mandatory=$true)]
+        [string]$CsvPath ,
+		
+		# Output full name 
+        [Parameter(Mandatory=$true)]
+        [string]$SvgPath ,
 
 		[Parameter(Mandatory=$false)]
 		[uint32]$Height = 1600 ,
@@ -27,7 +29,10 @@ function New-EventPieChartSvg {
 
 	)
 
-
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) CSV input file full name: '$($CsvPath)' ."
+	
+	$SvgFileName = $SvgPath 
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Graph output file full name: '$($SvgPath)' ."
 
     if (!(Test-Path $CsvPath)) {
 
@@ -48,9 +53,6 @@ function New-EventPieChartSvg {
         new-item $svgPath -itemtype directory | out-null
 
 	}
-
-	$SvgFileName = $SvgPath + "\" + "PieChart_$($start3)_$($fqdn).svg"
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Graph file name: '$($SvgFileName)' ."
 
     $lines = [System.IO.File]::ReadAllLines($CsvPath)
 
@@ -234,15 +236,26 @@ text{
             $colorIndex++
         }
     }
+	
+	Try{
+		
+		[void]$svg.AppendLine("</svg>")
 
-    [void]$svg.AppendLine("</svg>")
-
-    [System.IO.File]::WriteAllText(
-        $SvgFileName,
-        $svg.ToString(),
-        [System.Text.Encoding]::UTF8
-    )
-
+		[System.IO.File]::WriteAllText(
+			$SvgFileName,
+			$svg.ToString(),
+			[System.Text.Encoding]::UTF8
+		)
+	
+	}
+	Catch{
+		
+		write-error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Failed write to $SvgFileName ."
+		get-acl $SvgFileName | select path,owner,access,sddl | convertto-json | write-error 
+		Write-Error $_
+		
+	}
+	
 	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) SVG graph saved to file $SvgFileName ."
 
 }

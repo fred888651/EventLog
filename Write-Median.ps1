@@ -5,11 +5,11 @@ Function Write-Median{
 PARAM()
 
 Set-Location $homeDir
-. .\Get-DateTimeFQDN.ps1  
-. .\Get-Median.ps1 
+. .\Get-DateTimeFQDN.ps1
+. .\Get-Median.ps1
 
 $inFile = Join-Path $csvDir "welp15m.csv"
-$outFile = $csvDir + "Median.csv"
+$outFile = Join-Path $csvDir "Median.csv"
 
 $CsvDelimiter = ','
 [uint32]$Seconds = 7*24*60*60
@@ -21,7 +21,7 @@ Try{
 
 }
 Catch{
-    
+
     Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Failed to read CSV file: '$($inFile)' ."
     Write-Error $_
     RETURN
@@ -31,7 +31,7 @@ Catch{
 $Storage = @{
 
     'System' = @{
-    
+
         'Error' = @{ Median = '0' }
         'Warning' = @{ Median = '0' }
         'Information' = @{ Median = '0' }
@@ -39,7 +39,7 @@ $Storage = @{
     }
 
     'Application' = @{
-    
+
         'Error' = @{ Median = '0' }
         'Warning' = @{ Median = '0' }
         'Information' = @{ Median = '0' }
@@ -47,22 +47,22 @@ $Storage = @{
     }
 
     'Security' = @{
-    
-        Median = '0' 
-    
+
+        Median = '0'
+
     }
 
-    'TimeSpan' = @{ Seconds = $Seconds }
-    'FQDN' = @{ Seconds = [system.net.dns]::GetHostByName($env:COMPUTERNAME).hostname }
-    'DateTime' = @{ DateTime = $start2 }
-    
+    'TimeSpan' = $Seconds
+    'FQDN'     = [system.net.dns]::GetHostByName($env:COMPUTERNAME).hostname
+    'DateTime' = $start2
+
 }
-Function Set-Value{
+Function Set-ValueMedian{
 
         Switch($eType){
 
             {$_ -eq 'SystemError'}
-            {  
+            {
 
                 [double]$value = ($subSet | Get-Median)
                 $Storage.System.Error.Median = $value
@@ -71,7 +71,7 @@ Function Set-Value{
             }
 
             {$_ -eq 'SystemWarning'}
-            {  
+            {
 
                 [double]$value = ($subSet | Get-Median)
                 $Storage.System.Warning.Median = $value
@@ -80,16 +80,16 @@ Function Set-Value{
             }
 
             {$_ -eq 'SystemInformation'}
-            {  
+            {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.System.Information.Median = $value 
+                $Storage.System.Information.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
 
             {$_ -eq 'ApplicationError'}
-            {  
+            {
 
                 [double]$value = ($subSet | Get-Median)
                 $Storage.Application.Error.Median = $value
@@ -98,7 +98,7 @@ Function Set-Value{
             }
 
             {$_ -eq 'ApplicationWarning'}
-            {  
+            {
 
                 [double]$value = ($subSet | Get-Median)
                 $Storage.Application.Warning.Median = $value
@@ -107,19 +107,19 @@ Function Set-Value{
             }
 
             {$_ -eq 'ApplicationInformation'}
-            {  
+            {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.Application.Information.Median = $value 
+                $Storage.Application.Information.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
 
             {$_ -eq 'Security'}
-            {  
+            {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.Security.Median = $value 
+                $Storage.Security.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -139,38 +139,126 @@ Function Set-Value{
 
     ) | ForEach-Object -Process{
 
-            $eType = $_ 
+            $eType = $_
 
-            [System.Collections.ArrayList]$subSet=@() 
+            [System.Collections.ArrayList]$subSet=@()
 
-            $subSet=($csvData | Where-Object{ 
+            $subSet=($csvData | Where-Object{
 
-                @{ n='DateTimeObject' ; e={ [datetime]::ParseExact( $_.startTime , "yyyy-MM-dd_HHmm" , $null ) -ge (Get-Date).addSeconds(-$Seconds) 
+                @{ n='DateTimeObject' ; e={ [datetime]::ParseExact( $_.startTime , "yyyy-MM-dd_HHmm" , $null ) -ge (Get-Date).addSeconds(-$Seconds)
 
-            } } } ) | Select-Object -ExpandProperty $eType 
+            } } } ) | Select-Object -ExpandProperty $eType
 
-            Set-Value 
+            Set-ValueMedian
 
-            [System.Collections.ArrayList]$subSet=@() 
-            $eType = $null 
+            [System.Collections.ArrayList]$subSet=@()
+            $eType = $null
 
-    } #Foreach 
+    } #Foreach
+
+# Create CSV file, if missing + build CSV header
+
+	$d = $CsvDelimiter
+
+	If( !(test-path $outFile -pathtype leaf) ){
+
+		[system.collections.arraylist]$CSVHeader = @()
+
+		$CSVHeader += "DateTime"
+		$CSVHeader += "$($d)"
+
+		$CSVHeader += "SystemErrorMedian"
+		$CSVHeader += "$($d)"
+
+		$CSVHeader += "ApplicationErrorMedian"
+		$CSVHeader += "$($d)"
+
+		$CSVHeader += "SecurityMedian"
+		$CSVHeader += "$($d)"
+
+		$CSVHeader += "SystemWarningMedian"
+		$CSVHeader += "$($d)"
+
+		$CSVHeader += "ApplicationWarningMedian"
+		$CSVHeader += "$($d)"
+
+		$CSVHeader += "SystemInformationMedian"
+		$CSVHeader += "$($d)"
+
+		$CSVHeader += "ApplicationInformationMedian"
+
+		[String]$CSVHeader = "$CSVHeader".Replace(' ','')
+
+			Try{
+
+				Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Built CSV header: $($CSVHeader) ."
+
+					$CSVHeader | Out-File -FilePath $outFile -Encoding utf8 -Force -Confirm:$false -EA STOP
+
+				Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Created new CSV file, with header: $($outFile) ."
+
+			}
+			Catch{
+
+				Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Faied to created new CSV file, with header: $($outFile) ."
+				write-error $_
+
+			}
+
+	}
+
+	# Populate CSV data + Append CSV data to file
+
+	[system.collections.arraylist]$CSVData2 = @()
+
+		$CSVdata2 += $Storage.DateTime
+		$CSVData2 += "$($d)"
+
+		$CSVData2 += $Storage.System.Error.Median
+		$CSVData2 += "$($d)"
+
+		$CSVData2 += $Storage.Application.Error.Median
+		$CSVData2 += "$($d)"
+
+		$CSVData2 += $Storage.Security.Median
+		$CSVData2 += "$($d)"
+
+		$CSVData2 += $Storage.System.Warning.Median
+		$CSVData2 += "$($d)"
+
+		$CSVData2 += $Storage.Application.Warning.Median
+		$CSVData2 += "$($d)"
+
+		$CSVData2 += $Storage.System.Information.Median
+		$CSVData2 += "$($d)"
+
+		$CSVData2 += $Storage.Application.Information.Median
+
+		[String]$CSVData2 = "$CSVData2".Replace(' ','')
+
 
     Try{
-        
-        Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($($storage | ConvertTo-Json)) ." 
-        
-            $Storage | ConvertTo-Json | Out-File -FilePath $outFile -Encoding utf8 -Append -Force -Confirm:$false -EA STOP  
-        
-        Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Data appended to $($outFile) ." 
+
+        Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($CsvData2) ."
+
+            $CsvData2 | Out-File -FilePath $outFile -Encoding utf8 -Append -Force -Confirm:$false -EA STOP
+
+        Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Data appended to $($outFile) ."
 
     }
     Catch{
-        
+
         Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Data failed to write $($outFile) ."
         $storage | ConvertTo-Json | ForEach-Object -Process{ Write-Debug $_ }
         Write-Error $_
 
     }
+
+@( 'CsvData','CsvData2','Storage' ) | foreach-object -process {
+
+	clear-variable $_ -EA silentlyContinue
+	remove-variable $_ -EA silentlyContinue
+
+}
 
 } #Function

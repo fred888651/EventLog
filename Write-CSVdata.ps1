@@ -3,14 +3,14 @@
 	[CmdletBinding()]
 	PARAM(
 
-		# read event data from cliXML files, for last $seconds Seconds 
+		# read event data from cliXML files, for last $seconds Seconds
 		# 24*60*60 = 24 h       = 86400 seconds
-		# 15*60    = 15 minutes = 900 seconds		
-		#[Parameter(Mandatory=$true)]
-		#[ValidateSet( '86400' , '900' )]
-		#[uint32]$Seconds ,
-		
-		# Full path to output CSV file 
+		# 15*60    = 15 minutes = 900 seconds
+		[Parameter(Mandatory=$true)]
+		[ValidateSet( '86400' , '900' )]
+		[uint32]$Seconds ,
+
+		# Full path to output CSV file
 		[Parameter(Mandatory=$true)]
 		[string]$csvFileName ,
 
@@ -70,7 +70,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 
 			Get-ChildItem $dataDir -File -Filter "*$($eType).cliXML" | Where-Object{
 
-				$_.Name -MATCH $start2 
+				$_.CreationTime -ge (Get-Date).AddSeconds(-$Seconds)
 
 			} | ForEach-Object -Process {
 
@@ -102,7 +102,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 [System.Collections.ArrayList]$CsvData = @()
 
 if( $Seconds -eq '900' ){
-	
+
 	# $start2 = "yyyy-MM-dd_HHmm"
 	$csvData += "$($start2)"
 	$csvData += "$($d)"
@@ -119,7 +119,7 @@ if( $Seconds -eq '900' ){
 	$csvData += "$($eObj.ApplicationInformation)"
 	$csvData += "$($d)"
 	$csvData += "$($eObj.Security)"
-	
+
 }
 
 if( $Seconds -eq '86400' ){
@@ -150,7 +150,7 @@ write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($csvData)'
 
 
 Try{
-	
+
 	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Csv data: '$($CsvData)' "
 	$csvData | Out-File $csvFileName -Encoding utf8 -Append -Force -Confirm:$false -EA STOP
 	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Csv data appended to CSV file '$($csvFileName)'"

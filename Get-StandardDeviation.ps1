@@ -33,7 +33,7 @@ Function Get-StandardDeviation{
         $Values | ForEach-Object -Process{
 
             $SumOfSquares += [Math]::Pow(($_ - $Mean), 2)
-            Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $SumOfSquares[-1]"
+            Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($SumOfSquares)'"
             
         }
 

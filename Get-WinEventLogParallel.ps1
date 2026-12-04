@@ -2,8 +2,8 @@
 .Synopsis
 
    Read windows event log every 15 minutes, forever
-   Export CSV with event count, Top error, full cliXML files for all event types, summary in json format 
-   
+   Export CSV with event count, Top error, full cliXML files for all event types, summary in json format
+
    To schedule, run schedule.ps1
 
    Intended use is deeper diagnostic for problematic client computers
@@ -18,9 +18,9 @@
 .DESCRIPTION
 
    Exports System + application error/warning/info + security to cliXML + CSV + JSON
-   Automatic retention policy, archive old cliXML using zip compression (14 days) 
+   Automatic retention policy, archive old cliXML using zip compression (14 days)
    Delete old compressed files (2 x 14 days)
-   
+
 .EXAMPLE
    Get-WinEventLogParallel
 
@@ -32,8 +32,8 @@
 
 .Author
 
-Fredrik Hedlund 
-2026-12-01 
+Fredrik Hedlund
+2026-12-01
 
 #>
 Function Get-WinEventLogParallel
@@ -42,7 +42,7 @@ Function Get-WinEventLogParallel
 
     PARAM
     (
-        
+
 		# Home folder for script, and artefacts like .cliXML files etc
         [Parameter(Mandatory=$false)]
         [string]$homeDir = "FileSystem::$env:SYSTEMDRIVE\SCRIPTS\$($myInvocation.myCommand.name)" ,
@@ -63,91 +63,80 @@ Function Get-WinEventLogParallel
 		[uint32]$offset = 1
 		$start          = (Get-Date).AddSeconds(-$sec)
 		$end            = (Get-Date).AddSeconds(-$offset)
-
+		
+		$sw1 = [System.Diagnostics.Stopwatch]::StartNew()
+		
 		Set-Location $homeDir
 		. .\Get-DateTimeFQDN.ps1
 
-		# Start log file
-		# WORKAROUND: Remove FileSystem:: from $logDir (powershell 7.6.10) so start-transcript do not throw error
-		$logDir2 = $logDir.replace("FileSystem::","")
-		Start-Transcript -OutputDirectory $logDir2
-		
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script start ."
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Cpu cores: '$($throttleLimit)' ."
-		
-		# Cmd-Let Get-WinEvent only available in windows OS. 
-		if( !($IsWindows) )
-		{
 
-			Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Cmd-Let Get-WinEvent only available in Microsoft Windows. Sorry. Bye."
-			Stop-Transcript 
-			RETURN 
-			
-		}
+		
 
 		if( $ThrottleLimit -lt 1 )
 		{
 
 			Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) At least 2 cpu cores needed. Minimum 6 recommended. Sorry. Bye."
-			Stop-Transcript 
-			RETURN 
-			
+			RETURN
+
 		}
 
 		Set-Location $homeDir
 		. .\Get-UptimeSeconds.ps1
-		
-		
+
+
 		[double]$MinUptimeSeconds = (15*60*60)
-		
+
 		if( (Get-UptimeSeconds) -lt $MinUptimeSeconds )
 		{
 
 			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime < '$($MinUptimeSeconds)' [seconds] ."
 
 		}
-		else 
+		else
 		{
-			
+
 			Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime >= '$($MinUptimeSeconds)' [seconds] ."
-			
+
 		}
 		
+	Set-Location $homeDir
+	. .\Set-WindowTitle.ps1
+	"$($myInvocation.myCommand.name)" | Set-WindowTitle
 
     }
     Process
     {
 
-    $sw = [System.Diagnostics.Stopwatch]::StartNew()
-	
 	$fqdn = [system.net.dns]::GetHostByName($env:COMPUTERNAME).hostname
 
 	$ip = [system.net.dns]::GetHostByName($env:COMPUTERNAME).addresslist.IpAddressToString | convertto-json
 	Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($ip) ."
-	
-	@( 
-	
+
+	@(
+
 		'System',
 		'Application',
-		'Security' 
-		
-	) | ForEach-Object -Process{ 
-	
-			Get-WinEvent -ListLog $_ -EA SilentlyContinue | Foreach-Object -Process{ 
-	
-				write-verbose "$($_.LogMode) $($_.MaximumSizeInBytes) $($_.recordCount) $($_.logname)" 
-	
+		'Security'
+
+	) | ForEach-Object -Process{
+
+			Get-WinEvent -ListLog $_ -EA SilentlyContinue | Foreach-Object -Process{
+
+				write-verbose "$($_.LogMode) $($_.MaximumSizeInBytes) $($_.recordCount) $($_.logname)"
+
 			} # Foreach
 	} # Foreach
-	
-	
+
+
 
 	# cliXML FileName
     $start2 = $start.tostring("yyyy-MM-dd_HHmm")
 
 	# CSV filename
 	$start3 = $start.tostring("yyyy-MM-dd")
-	
+
 	# Build event log queries
     $query                        = @{}
 
@@ -167,15 +156,15 @@ Function Get-WinEventLogParallel
                 $q = $_
                 [System.Collections.ArrayList]$r = @()
 
-				Set-Location $USING:HomeDir 
-				. .\Get-DateTimeFQDN.ps1 
+				Set-Location $USING:HomeDir
+				. .\Get-DateTimeFQDN.ps1
 
                 Try
                 {
 
                    Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Query $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
                    $r = Get-WinEvent -FilterHashtable $q.value -EA STOP
-				 
+
                 }
                 Catch [system.exception]
                 {
@@ -196,10 +185,10 @@ Function Get-WinEventLogParallel
 
                         {$_.logname -eq 'System' -AND $_.level -eq '2'}
                         {
-							
+
 							[string]$eType = "SystemError"
                             $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
-							
+
 
                         }
 
@@ -208,7 +197,7 @@ Function Get-WinEventLogParallel
 
                             [string]$eType = "SystemWarning"
                             $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
-							
+
                         }
 
                         {$_.logname -eq 'System' -AND $_.level -eq '4'}
@@ -216,7 +205,7 @@ Function Get-WinEventLogParallel
 
                             [string]$eType = "SystemInformation"
                             $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
-							
+
                         }
 
                         {$_.logname -eq 'Application' -AND $_.level -eq '2'}
@@ -224,7 +213,7 @@ Function Get-WinEventLogParallel
 
                             [string]$eType = "ApplicationError"
                             $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
-							
+
                         }
 
                         {$_.logname -eq 'Application' -AND $_.level -eq '3'}
@@ -232,7 +221,7 @@ Function Get-WinEventLogParallel
 
                             [string]$eType = "ApplicationWarning"
                             $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
-							
+
                         }
 
                         {$_.logname -eq 'Application' -AND $_.level -eq '4'}
@@ -240,7 +229,7 @@ Function Get-WinEventLogParallel
 
                             [string]$eType = "ApplicationInformation"
                             $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
-							
+
                         }
 
                         {$_.logname -eq 'Security' -AND $_.level -eq '0'}
@@ -248,7 +237,7 @@ Function Get-WinEventLogParallel
 
                             [string]$eType = "Security"
                             $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
-							
+
                         }
 
                    } #switch
@@ -259,64 +248,64 @@ Function Get-WinEventLogParallel
                    if( !($null -eq $r) ){
 
 						$r | Export-Clixml -Path $cliXMLFile -Encoding UTF8 -Force -Confirm:$false
-                       
-					    # Summary populate 
+
+					    # Summary populate
 						[uint32]$eventCount = '0'
 						[uint32]$eventCount = $r.count
-						
+
 						Switch($q.value){
-							
+
 							{$_.LogName -eq 'System' -AND $_.level -eq '2'}
 							{
-								
-								[uint32]$SystemErrorCount = $eventCount 
-								
+
+								[uint32]$SystemErrorCount = $eventCount
+
 							}
-							
+
 							{$_.LogName -eq 'System' -AND $_.level -eq '3'}
 							{
-								
+
 								[uint32]$SystemWarningCount = $eventCount
-								
+
 							}
-							
+
 							{$_.LogName -eq 'System' -AND $_.level -eq '4'}
 							{
-								
+
 								[uint32]$SystemInformationCount = $eventCount
-								
+
 							}
-							
+
 							{$_.LogName -eq 'Application' -AND $_.level -eq '2'}
 							{
-								
+
 								[uint32]$ApplicationErrorCount = $eventCount
-								
+
 							}
-							
+
 							{$_.LogName -eq 'Application' -AND $_.level -eq '3'}
 							{
-								
-								[uint32]$ApplicationWarningCount = $eventCount 
-								
+
+								[uint32]$ApplicationWarningCount = $eventCount
+
 							}
-							
+
 							{$_.LogName -eq 'Application' -AND $_.level -eq '4'}
 							{
-								
-								[uint32]$ApplicationInformationCount = $eventCount  
-								
+
+								[uint32]$ApplicationInformationCount = $eventCount
+
 							}
-							
+
 							{$_.LogName -eq 'Security'}
 							{
-								
-								[uint32]$SecurityCount = $eventCount 
-								
+
+								[uint32]$SecurityCount = $eventCount
+
 							}
-							
+
 						}
-						
+
 						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s exported to $($cliXMLfile) ."
 
 						$r | ForEach-Object -Process {
@@ -348,14 +337,14 @@ Function Get-WinEventLogParallel
 	}
     End
     {
-			
-			
-			if( $sw.ElapsedMilliseconds/1000 -ge [double](15*60*60) ){ 
-						
+
+
+			if( $sw1.ElapsedMilliseconds/1000 -ge [double](15*60*60) ){
+
 				write-error	"$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script runtime > 15 minutes ."
-						
+
 			}
-			
+
 		# Remove no events found exception, why is this a terminating exception?
 		# Non critical for this project, remove from $error variable
 		For($i=$error.count ; $i -gt 0 ; $i--){
@@ -370,13 +359,12 @@ Function Get-WinEventLogParallel
 
 		}
 
-		
-		# Quit script 
 
-		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script executed in $($sw.elapsedMilliseconds) [ms] with $($error.count) error/s ."
-        $sw.stop()
-		stop-transcript
-		#clear-history ; Exit 
+		# Quit script
+
+		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script executed in $($sw1.elapsedMilliseconds) [ms] with $($error.count) error/s ."
+        $sw1.stop()
 		
+
 	}
 }

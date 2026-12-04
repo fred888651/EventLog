@@ -1,10 +1,12 @@
-# Post processing 
+# Post processing
+
+Set-Location $homeDir
+. .\Set-WindowTitle.ps1
+"$($myInvocation.myCommand)" | Set-WindowTitle
 
 # Generate 2 CSV files, every midnight + every run (15 minutes)
 
 		# Generate CSV every run (every 15 miutes)
-
-		[string]$CSVDelimiter = ","
 
 		[string]$CsvFullName= Join-Path $CsvDir "welp15min.csv"
 
@@ -12,7 +14,9 @@
 
 		. .\Write-CsvData.ps1
 		
-		[string]$CsvFullName = Join-Path $CsvDir + "welp15m.csv"
+		# 15*60 = 15 minutes = 900 seconds 
+		
+		[string]$CsvFullName = Join-Path $CsvDir "welp15m.csv"
 		Write-CSVdata -Seconds (15*60) -csvFileName $CsvFullName -Delimiter $CSVDelimiter
 
 		Set-Location $homeDir
@@ -27,107 +31,149 @@
 		if( Test-IsMidnight )
 		{
 
-			[string]$CsvFullName = Join-Path $CsvDir + "welp24h.csv"
+			[string]$CsvFullName = Join-Path $CsvDir "welp24h.csv"
+			
+			# (24*4*15*60) = 24 h = 86400 seconds
+			
 			Write-CSVdata -Seconds (24*4*15*60) -csvFileName $CsvFullName -Delimiter $CSVDelimiter
 
 		}
 
+		##############################################################################################################
+		##############################################################################################################
+		##############################################################################################################
+		# CSV has enough data? 
+		##############################################################################################################
+		##############################################################################################################
+		##############################################################################################################
 		
-		# Top event id, count, providername --> CSV 
-		if( Test-IsMidnight )
+		[boolean]$CsvHasEnoughData = $false 
+		[uint32]$MinCount = '3'
+		
+		[string]$CsvFullName = Join-Path $CsvDir "welp15m.csv"
+		[system.collections.arraylist]$a = @() 
+		$a = Import-CSV -path $CsvFullName -delimiter $CsvDelimiter -Encoding UTF8 -EA silentlyContinue
+		
+		if( $a.count -ge $MinCount )
+		{
+			
+			$CsvHasEnoughData = $true
+			Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) CSV has enough data == $($CsvHasEnoughData) ."
+			( 'a' ) | foreach-object -process { clear-variable $_ -EA silentlyContinue ; remove-variable $_ -EA silentlyContinue }
+			
+		}
+		else
+		{
+				
+			Write-Warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) CSV has enough data == $($CsvHasEnoughData) ."
+			
+		}
+		
+		
+		# Top event id, count, providername --> CSV
+		if( Test-IsMidnight -AND $CsvHasEnoughData )
 		{
 
 			Set-Location $homeDir
 			. .\Get-Top.ps1
-			
-			Get-Top -InputFolderFullName $dataDir -Seconds (24*60*60) -CsvDelimiter $CSVDelimiter -Filter '*.cliXML' 
+
+			Get-Top -InputFolderFullName $dataDir -Seconds (24*60*60) -CsvDelimiter $CSVDelimiter -Filter '*.cliXML'
 
 		}
 
-		# Manage old .cliXML files, every midnight
+		
+		# Graph every run (15 minutes)
+		
+		set-location $homeDir
+		. .\New-EventPieChartSvg.ps1
 
-
-		if( Test-IsMidnight	)
+		$csvFileName = join-path $CsvDir "welp15m.CSV"
+		$SvgPath     = join-path $graphDir "$($start3).SVG"
+			
+		New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter 
+		
+		# Graph every midnight (24 hours)
+		if(Test-IsMidnight -AND $CsvHasEnoughData)
 		{
-
-			Set-Location $homeDir 
 			
-			# cliXML --> zip
-			#. .\Compress-Data.ps1
-				
-			# cliXML 
-			#. .\Delete-OldData.ps1
-
-			# zip
-			#. .\Delete-OldArchive.ps1
-
-			[uint16]$oldHours = 14*24
+			$csvFileName = join-path $CsvDir "welp24h.CSV"
+			$SvgPath     = join-path $graphDir "$($start2).SVG"
 			
-			#Compress-Data -Hours $oldHours 
-			
-			#Delete-OldData -Hours $oldHours 
-			
-			# $factor x $oldhours 
-			#Delete-OldArchive -Hours $oldHours -Factor 2
+			New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter
 			
 		}
 
-
-		# Create SVG graph (pie chart - event log distribution)
-		#If( Test-IsMidnight ){
-
-			set-location $homeDir
-			. .\New-EventPieChartSvg.ps1
+		# Read CSV, last $seconds seconds, write median to CSV
+		
+		if($CsvHasEnoughData){
 			
-			$csvFileName = join-path $CSVDir "welp24h.csv" 
-			New-EventPieChartSvg -CsvPath $csvFileName
+			Set-Location $homeDir
+			. .\Write-Median.ps1
+			Write-Median
+			
+		}
 
-		#}
+		# Read CSV, last $seconds seconds, write standard deviation (sample) to CSV
+		
+		if($CsvHasEnoughData){
+		
+			Set-Location $homeDir
+			. .\Write-StandardDeviation.ps1
+			Write-StandardDeviation
+			
+		}
 
-		# Read CSV, last $seconds seconds, write median to CSV 
-		Set-Location $homeDir
-		. .\Write-Median.ps1 
-		Write-Median.ps1 
-		
-		# Read CSV, last $seconds seconds, write standard deviation (sample) to CSV 
-		Set-Location $homeDir
-		. .\Write-StandardDeviation.ps1 
-		Write-StandardDeviation.ps1 
-		
 		# Read all latest cliXML files, write json file
-		Set-Location $homeDir 
-		. .\Write-SummaryFile.ps1 
-		Write-SummaryFile
 		
+			Set-Location $homeDir
+			. .\Write-SummaryFile.ps1
+			Write-SummaryFile
+
 		
+###############################################################################
+###############################################################################
+###############################################################################
+# Retention policy, compress/remove artefacts
+###############################################################################
+###############################################################################
+###############################################################################
+
+if(Test-IsMidnight)
+{
+
+#TESTOLLE
+[uint16]$days = 7
+#[uint16]$days = 30
+
+#
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress cliXML older than $($days) [days] ."
+$DestinationPath = Join-Path $zipDir "$($start2).zip"
+Get-ChildItem $dataDir -file -filter '*.cliXML' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false 
+
+#
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete uncompressed cliXML older than $($days) [days] ."
+Get-ChildItem $dataDir -file -filter '*.cliXML' | where-object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+
+#  
+[uint16]$daysC = 4*$days
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed cliXML older than $($daysC) [days] ."
+Get-ChildItem $zipDir -file -filter '*.zip' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false  
+
+# 
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete transcript files older than $($days) [days] ."
+Get-ChildItem $logDir -file -filter '*.txt' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
+
+# 
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete summary/json files older than $($days) [days] ."
+Get-ChildItem $summaryDir -file -filter 'summary*.json' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+
+# 
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete graph/svg files older than $($days) [days] ."
+Get-ChildItem $graphDir -file -filter '*.svg' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+
+} # if( Test-IsMidnight )
+
 		
-		# Remove log files older than $logHours hours
-
-		Try{
-
-			[uint32]$LogHours = 3*7*24 # 3 weeks, expressed in hours
-			$oldLogFiles = get-childitem $logDir -File -filter "*.txt" -EA STOP | where-object{ $_.creationTime -lt (get-date).AddHours(-$LogHours) }
-
-			write-debug "Old log file/s to be removed:"
-			$oldLogFiles | Foreach-Object -Process{ write-debug "$_.fullname" }
-
-			$oldLogFiles | Remove-Item -Force -Confirm:$false -EA STOP
-
-			write-verbose "Old log files successfully removed ."
-
-		}
-		Catch{
-
-			Write-Error "Old log files delete failed ."
-			write-error $_
-
-		}
-		finally{
-
-			If( !($null -eq $oldLogFiles) ){
-
-				$oldLogFiles.clear()
-
-			}
-
-		}
+Write-Verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand) Script executed in $($sw0.elapsedMilliseconds) [ms] with $($error.count) error/s ."
+$sw0.stop()
+stop-transcript 

@@ -48,12 +48,6 @@ function New-EventPieChartSvg {
 
 	}
 
-	if ( !(Test-Path $SvgPath -pathtype container) ) {
-
-        new-item $svgPath -itemtype directory | out-null
-
-	}
-
     $lines = [System.IO.File]::ReadAllLines($CsvPath)
 
     if ($lines.Count -lt 2) {

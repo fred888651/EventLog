@@ -6,10 +6,10 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Force -Confirm:$false
 	$start          = (Get-Date).AddSeconds(-$sec)
 	$end            = (Get-Date).AddSeconds(-$offset)
 		
-	# cliXML FileName
+	# Short FileName
     $start2 = $start.tostring("yyyy-MM-dd_HHmm")
 
-	# CSV filename
+	# long filename
 	$start3 = $start.tostring("yyyy-MM-dd")
 
 $homeDir = "$env:SYSTEMDRIVE\SCRIPTS\Get-WinEventLogParallel"

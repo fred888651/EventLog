@@ -28,35 +28,6 @@ Catch{
 
 }
 
-$Storage = @{
-
-    'System' = @{
-
-        'Error' = @{ Median = '0' }
-        'Warning' = @{ Median = '0' }
-        'Information' = @{ Median = '0' }
-
-    }
-
-    'Application' = @{
-
-        'Error' = @{ Median = '0' }
-        'Warning' = @{ Median = '0' }
-        'Information' = @{ Median = '0' }
-
-    }
-
-    'Security' = @{
-
-        Median = '0'
-
-    }
-
-    'TimeSpan' = $Seconds
-    'FQDN'     = [system.net.dns]::GetHostByName($env:COMPUTERNAME).hostname
-    'DateTime' = $start2
-
-}
 Function Set-ValueMedian{
 
         Switch($eType){
@@ -65,7 +36,7 @@ Function Set-ValueMedian{
             {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.System.Error.Median = $value
+                $Summary.System.Error.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -74,7 +45,7 @@ Function Set-ValueMedian{
             {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.System.Warning.Median = $value
+                $Summary.System.Warning.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -83,7 +54,7 @@ Function Set-ValueMedian{
             {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.System.Information.Median = $value
+                $Summary.System.Information.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -92,7 +63,7 @@ Function Set-ValueMedian{
             {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.Application.Error.Median = $value
+                $Summary.Application.Error.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -101,7 +72,7 @@ Function Set-ValueMedian{
             {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.Application.Warning.Median = $value
+                $Summary.Application.Warning.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -110,7 +81,7 @@ Function Set-ValueMedian{
             {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.Application.Information.Median = $value
+                $Summary.Application.Information.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -119,7 +90,7 @@ Function Set-ValueMedian{
             {
 
                 [double]$value = ($subSet | Get-Median)
-                $Storage.Security.Median = $value
+                $Summary.Security.Median = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -211,28 +182,28 @@ Function Set-ValueMedian{
 
 	[system.collections.arraylist]$CSVData2 = @()
 
-		$CSVdata2 += $Storage.DateTime
+		$CSVdata2 += "$Start2"
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.System.Error.Median
+		$CSVData2 += $Summary.System.Error.Median
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.Application.Error.Median
+		$CSVData2 += $Summary.Application.Error.Median
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.Security.Median
+		$CSVData2 += $Summary.Security.Median
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.System.Warning.Median
+		$CSVData2 += $Summary.System.Warning.Median
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.Application.Warning.Median
+		$CSVData2 += $Summary.Application.Warning.Median
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.System.Information.Median
+		$CSVData2 += $Summary.System.Information.Median
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.Application.Information.Median
+		$CSVData2 += $Summary.Application.Information.Median
 
 		[String]$CSVData2 = "$CSVData2".Replace(' ','')
 
@@ -249,12 +220,12 @@ Function Set-ValueMedian{
     Catch{
 
         Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Data failed to write $($outFile) ."
-        $storage | ConvertTo-Json | ForEach-Object -Process{ Write-Debug $_ }
+        $Summary | ConvertTo-Json | ForEach-Object -Process{ Write-Debug $_ }
         Write-Error $_
 
     }
 
-@( 'CsvData','CsvData2','Storage' ) | foreach-object -process {
+@( 'CsvData','CsvData2' ) | foreach-object -process {
 
 	clear-variable $_ -EA silentlyContinue
 	remove-variable $_ -EA silentlyContinue

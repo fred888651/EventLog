@@ -1,5 +1,94 @@
 # Read latest cliXML files, for all types, write event count to summary json file
+
+### TESTOLLE
+# Var, i vilka filer, och rader, ska summary anropas och adderas, utan att behöva läsa in csv filerna?
+#
+#
+#
+###
 Function Write-SummaryFile{
+
+# Summary storage object
+			$Summary = @{
+
+				'DateTime' = $start2
+				'FQDN' = $fqdn
+
+				'System' = @{
+
+					'Error' = @{ 
+					
+						Count = '0' 
+						StandardDeviation = '0'
+						TopID = 'NA'
+						TopCount = 'NA'
+						#Outlier = 'NA' # median X (3 X standarddeviation (sample) )
+						
+					}
+					
+					'Warning' = @{ 
+					
+						Count = '0' 
+						StandardDeviation = '0'
+						TopID = 'NA'
+						TopCount = 'NA'
+
+					}
+					
+					'Information' = @{ 
+					
+						Count = '0' 
+						StandardDeviation = '0'
+						TopID = 'NA'
+						TopCount = 'NA'
+
+					}
+
+				}
+
+				'Application' = @{
+
+					'Error' = @{ 
+					
+						Count = '0' 
+						StandardDeviation = '0'
+						TopID = 'NA'
+						TopCount = 'NA'
+						
+					}
+					
+					'Warning' = @{ 
+					
+						Count = '0' 
+						StandardDeviation = '0'
+						TopID = 'NA'
+						TopCount = 'NA'
+
+					}
+					
+					'Information' = @{ 
+					
+						Count = '0' 
+						StandardDeviation = 'NA'
+						TopID = 'NA'
+						TopCount = 'NA'
+
+					}
+
+				}
+
+				'Security' = @{
+
+					Count = '0'
+					StandardDeviation = '0'
+					TopID = 'NA'
+					TopCount = 'NA'
+					HighRiskCount = 'NA'
+					
+
+				}
+
+			} # Summary
 
 			Function Set-Count{
 
@@ -156,36 +245,6 @@ Function Write-SummaryFile{
 
 						} #Function Set-Count
 
-			# Summary storage object
-			$Summary = @{
-
-				'DateTime' = $start2
-				'FQDN' = $fqdn
-
-				'System' = @{
-
-					'Error' = @{ Count = '0' }
-					'Warning' = @{ Count = '0' }
-					'Information' = @{ Count = '0' }
-
-				}
-
-				'Application' = @{
-
-					'Error' = @{ Count = '0' }
-					'Warning' = @{ Count = '0' }
-					'Information' = @{ Count = '0' }
-
-				}
-
-				'Security' = @{
-
-					Count = '0'
-
-				}
-
-			} # Summary
-
 				@(
 
 					'SystemError',
@@ -202,7 +261,7 @@ Function Write-SummaryFile{
 
 						$eType = $_
 
-						$eFile = (Get-ChildItem -Path $dataDir -File -Filter "*$($eType)*.cliXML" -EA STOP | select-object creationtime,length,fullname | sort-object creationTime -descending | select-object -first 1).FullName
+						$eFile = (Get-ChildItem -Path $dataDir -File -Filter "$($eType)*.cliXML" -EA STOP | select-object creationtime,length,fullname | sort-object creationTime -descending | select-object -first 1).FullName
 
 						$o = Import-cliXML -Path $eFile -EA STOP
 
@@ -218,12 +277,72 @@ Function Write-SummaryFile{
 					}
 					Finally{
 
-						Set-Count
+						Switch($eType){
+							
+							{$_ -eq 'SystemError'}
+							{
+								
+								$summary.system.error.count = $o.count
+								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								
+							}
+							
+							{$_ -eq 'ApplicationError'}
+							{
+								
+								$summary.application.error.count = $o.count 
+								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								
+							}
+							
+							{$_ -eq 'Security'}
+							{
+								
+								$summary.security.count = $o.count 
+								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								
+							}
+							
+							{$_ -eq 'SystemWarning'}
+							{
+								
+								$summary.system.warning.count = $o.count 
+								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								
+							}
+							
+							{$_ -eq 'ApplicationWarning'}
+							{
+								
+								$summary.application.warning.count = $o.count 
+								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								
+							}
+							
+							
+							{$_ -eq 'SystemInformation'}
+							{
+								
+								$summary.system.information.count = $o.count 
+								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								
+							}
+							
+							{$_ -eq 'ApplicationInformation'}
+							{
+								
+								$summary.application.information.count = $o.count 
+								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								
+							}
+							
+						} #Switch
+						
+						$o = $null
 
-				}
-			}# Foreach
-
-		$o = $null
+					}
+				
+				}# Foreach
 
 	$SummaryFile = Join-Path $SummaryDir "Summary_$($start2).json"
 

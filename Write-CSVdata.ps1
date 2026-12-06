@@ -81,16 +81,74 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 				# Populate event count for all event types
 				Switch($eType){
 
-					{$_ -eq 'SystemError'}{ $eObj.SystemError = [uint32]$eData.count }
-					{$_ -eq 'ApplicationError'}{ $eObj.ApplicationError = [uint32]$eData.count }
+					{$_ -eq 'SystemError'}
+					{ 
+					
+						$eObj.SystemError           	= [uint32]$eData.count 
+						$Summary.System.Error.Count 	= $eObj.SystemError
+						
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+					
+					}
+					
+					{$_ -eq 'ApplicationError'}
+					{ 
+					
+						$eObj.ApplicationError           	= [uint32]$eData.count
+						$Summary.Application.Error.Count 	= $eObj.ApplicationError
+						
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+					
+					}
 
-					{$_ -eq 'SystemWarning'}{ $eObj.SystemWarning = [uint32]$eData.count }
-					{$_ -eq 'ApplicationWarning'}{ $eObj.ApplicationWarning = [uint32]$eData.count }
+					{$_ -eq 'SystemWarning'}
+					{ 
+					
+						$eObj.SystemWarning 			= [uint32]$eData.count 
+						$Summary.System.Warning.Count 	= $eObj.SystemWarning
+						
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						
+					}
+					
+					{$_ -eq 'ApplicationWarning'}{ 
+					
+						$eObj.ApplicationWarning 			= [uint32]$eData.count
+						$Summary.Application.Warning.Count 	= $eObj.ApplicationWarning	
 
-					{$_ -eq 'SystemInformation'}{ $eObj.SystemInformation = [uint32]$eData.count }
-					{$_ -eq 'ApplicationInformation'}{ $eObj.ApplicationInformation = [uint32]$eData.count }
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						
+					}
 
-					{$_ -eq 'Security'}{ $eObj.Security = [uint32]$eData.count }
+					{$_ -eq 'SystemInformation'}
+					{ 
+					
+						$eObj.SystemInformation 			= [uint32]$eData.count
+						$Summary.System.Information.Count 	= $eObj.SystemInformation
+
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						
+					}
+					
+					{$_ -eq 'ApplicationInformation'}
+					{ 
+					
+						$eObj.ApplicationInformation 			= [uint32]$eData.count 
+						$Summary.Application.Information.Count 	= $eObj.ApplicationInformation
+
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						
+					}
+
+					{$_ -eq 'Security'}
+					{ 
+					
+						$eObj.Security 				= [uint32]$eData.count 
+						$Summary.Security.Count 	= $eObj.Security
+					
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						
+					}
 
 				}#Switch
 
@@ -106,18 +164,25 @@ if( $Seconds -eq '900' ){
 	# $start2 = "yyyy-MM-dd_HHmm"
 	$csvData += "$($start2)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.SystemError)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.ApplicationError)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.SystemWarning)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.ApplicationWarning)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.SystemInformation)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.ApplicationInformation)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.Security)"
 
 }
@@ -127,18 +192,25 @@ if( $Seconds -eq '86400' ){
 	# $start3 = "yyyy-MM-dd"
 	$csvData += "$($start3)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.SystemError)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.ApplicationError)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.SystemWarning)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.ApplicationWarning)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.SystemInformation)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.ApplicationInformation)"
 	$csvData += "$($d)"
+	
 	$csvData += "$($eObj.Security)"
 
 }

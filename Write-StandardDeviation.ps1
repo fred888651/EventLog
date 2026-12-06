@@ -5,14 +5,13 @@ Function Write-StandardDeviation{
 PARAM()
 
 Set-Location $homeDir
-. .\Get-DateTimeFQDN.ps1
 . .\Get-StandardDeviation.ps1
 
 $inFile = Join-Path $csvDir "welp15m.csv"
 $outFile = Join-Path $csvDir "StandardDeviation.csv"
 
 $CsvDelimiter = ','
-[uint32]$Seconds = 7*24*60*60
+[uint32]$Seconds = 3*24*60*60 # 3 days
 
 Try{
 
@@ -28,35 +27,6 @@ Catch{
 
 }
 
-$Storage = @{
-
-    'System' = @{
-
-        'Error' = @{ StandardDeviation = '0' }
-        'Warning' = @{ StandardDeviation = '0' }
-        'Information' = @{ StandardDeviation = '0' }
-
-    }
-
-    'Application' = @{
-
-        'Error' = @{ StandardDeviation = '0' }
-        'Warning' = @{ StandardDeviation = '0' }
-        'Information' = @{ StandardDeviation = '0' }
-
-    }
-
-    'Security' = @{
-
-        StandardDeviation = '0'
-
-    }
-
-    'TimeSpan' = $Seconds
-    'FQDN'     = [system.net.dns]::GetHostByName($env:COMPUTERNAME).hostname
-    'DateTime' = $start2
-
-}
 Function Set-ValueStandardDeviation{
 
         Switch($eType){
@@ -65,7 +35,9 @@ Function Set-ValueStandardDeviation{
             {
 
                 [double]$value = ($subSet | Get-StandardDeviation)
-                $Storage.System.Error.StandardDeviation = $value
+                
+				$Summary.System.Error.StandardDeviation = $value 
+				
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -74,7 +46,7 @@ Function Set-ValueStandardDeviation{
             {
 
                 [double]$value = ($subSet | Get-StandardDeviation)
-                $Storage.System.Warning.StandardDeviation= $value
+                $Summary.System.Warning.StandardDeviation = $value 
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -83,7 +55,7 @@ Function Set-ValueStandardDeviation{
             {
 
                 [double]$value = ($subSet | Get-StandardDeviation)
-                $Storage.System.Information.StandardDeviation = $value
+                $Summary.System.Information.StandardDeviation = $value 
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -92,7 +64,7 @@ Function Set-ValueStandardDeviation{
             {
 
                 [double]$value = ($subSet | Get-StandardDeviation)
-                $Storage.Application.Error.StandardDeviation= $value
+                $Summary.Application.Error.StandardDeviation = $value 
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -101,7 +73,7 @@ Function Set-ValueStandardDeviation{
             {
 
                 [double]$value = ($subSet | Get-StandardDeviation)
-                $Storage.Application.Warning.StandardDeviation = $value
+                $Summary.Application.Warning.StandardDeviation = $value 
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -110,7 +82,7 @@ Function Set-ValueStandardDeviation{
             {
 
                 [double]$value = ($subSet | Get-StandardDeviation)
-                $Storage.Application.Information.StandardDeviation= $value
+                $Summary.Application.Information.StandardDeviation= $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -119,7 +91,7 @@ Function Set-ValueStandardDeviation{
             {
 
                 [double]$value = ($subSet | Get-StandardDeviation)
-                $Storage.Security.StandardDeviation = $value
+                $Summary.Security.StandardDeviation = $value
                 write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' '$($value)'"
 
             }
@@ -211,28 +183,28 @@ Function Set-ValueStandardDeviation{
 
 	[system.collections.arraylist]$CSVData2 = @()
 
-		$CSVdata2 += $Storage.DateTime
+		$CSVdata2 += $Summary.DateTime
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.System.Error.StandardDeviation
+		$CSVData2 += $Summary.System.Error.StandardDeviation
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.Application.Error.StandardDeviation
+		$CSVData2 += $Summary.Application.Error.StandardDeviation
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.Security.StandardDeviation
+		$CSVData2 += $Summary.Security.StandardDeviation
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.System.Warning.StandardDeviation
+		$CSVData2 += $Summary.System.Warning.StandardDeviation
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.Application.Warning.StandardDeviation
+		$CSVData2 += $Summary.Application.Warning.StandardDeviation
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.System.Information.StandardDeviation
+		$CSVData2 += $Summary.System.Information.StandardDeviation
 		$CSVData2 += "$($d)"
 
-		$CSVData2 += $Storage.Application.Information.StandardDeviation
+		$CSVData2 += $Summary.Application.Information.StandardDeviation
 
 		[String]$CSVData2 = "$CSVData2".Replace(' ','')
 
@@ -249,12 +221,14 @@ Function Set-ValueStandardDeviation{
     Catch{
 
         Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Data failed to write $($outFile) ."
-        $storage | ConvertTo-Json | ForEach-Object -Process{ Write-Debug $_ }
-        Write-Error $_
+        
+		$summary | ConvertTo-Json | ForEach-Object -Process{ Write-Debug $_ }
+        
+		Write-Error $_
 
     }
 
-@( 'CsvData','CsvData2','Storage' ) | foreach-object -process {
+@( 'CsvData','CsvData2' ) | foreach-object -process {
 
 	clear-variable $_ -EA silentlyContinue
 	remove-variable $_ -EA silentlyContinue

@@ -27,77 +27,6 @@ Function Get-Top{
     
     )
 
-# Storage
-[PSCustomObject]$topObj = @{
-
-        'Top' = @{
-    
-        'System'      = @{
-            
-            'Error' = @{
-                
-                Id = "Null"
-                Count = "Null"
-                ProviderName = "Null"
-            
-            }
-
-            'Warning' = @{
-            
-                Id = "Null"
-                Count = "Null"
-                ProviderName = "Null"
-            
-            }
-
-            'Information' = @{
-
-                Id = "Null"
-                Count = "Null"
-                ProviderName = "Null"
-            
-            }        
-        
-        }
-
-        'Application' = @{
-            
-            'Error' = @{
-                
-                Id = "Null"
-                Count = "Null"
-                ProviderName = "Null"
-            
-            }
-
-            'Warning' = @{
-            
-                Id = "Null"
-                Count = "Null"
-                ProviderName = "Null"
-            
-            }
-
-            'Information' = @{
-
-                Id = "Null"
-                Count = "Null"
-                ProviderName = "Null"
-            
-            }        
-        
-        }
-    
-        'Security'    = @{
-            
-                Id = "Null"
-                Count = "Null"
-                
-          }
-
-    }
-
-}
 
 Function Get-TopID{
     
@@ -186,14 +115,14 @@ Function Set-Top{
             {$_ -eq 'SystemError'}
             {
             
-                $topObj.Top.System.Error.Count = (Get-TopCount)
+                $summary.Top.System.Error.Count = (Get-TopCount)
                 
                 $id = (Get-TopId)
-                $topObj.Top.System.Error.Id = $id 
+                $summary.System.Error.Top.Id = $id 
 
-                $topObj.Top.System.Error.ProviderName = (Get-TopProviderName -Id $id) 
+                $summary.System.Error.Top..ProviderName = (Get-TopProviderName -Id $id) 
 
-                Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($topObj.Top.System.Error.Count) Id: $($topObj.Top.System.Error.Id) ProviderName: $($topObj.Top.System.Error.ProviderName) ."
+                Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($summary.System.Error.Top.Count) Id: $($summary.System.Error.Top.Id) ProviderName: $($summary.System.Error.Top.ProviderName) ."
 
                 BREAK
 
@@ -201,15 +130,16 @@ Function Set-Top{
 
             {$_ -eq 'ApplicationError'}
             {
-            
-                $topObj.Top.Application.Error.Count = (Get-TopCount)
+				
+				
+                $summary.Application.Error.Top.Count = (Get-TopCount)
                 
                 $id = (Get-TopId)
-                $topObj.Top.Application.Error.Id = $id 
+                $summary.Application.Error.Top.Id = $id 
 
-                $topObj.Top.Application.Error.ProviderName = (Get-TopProviderName -Id $id) 
-
-                Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($topObj.Top.Application.Error.Count) Id: $($topObj.Top.Application.Error.Id) ProviderName: $($topObj.Top.Application.Error.ProviderName) ."
+                $summary.Application.Error.Top.ProviderName = (Get-TopProviderName -Id $id) 
+				
+				Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($summary.Application.Error.Top.Count) Id: $($summary.Application.Error.Top.Id) ProviderName: $($summary.Application.Error.Top.ProviderName) ."
 
                 BREAK
 
@@ -217,11 +147,19 @@ Function Set-Top{
             
             {$_ -eq 'Security'}
             {
-            
-                $topObj.Top.Security.Count = (Get-TopCount)
-                $topObj.Top.Security.Id = (Get-TopID) 
+				
+				# Security event log is usually the largest and most busy one, so nice to have a timer measurement in log file...
+				$swSecTop = [System.Diagnostics.Stopwatch]::startNew()
+				
+				$id = (Get-TopId)
+				$summary.Security.Top.Id = $id  
+                $summary.Security.Top.Count = (Get-TopCount)
+				$summary.Security.Top.ProviderName = (Get-TopProviderName -Id $id) 
                 
-                Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($topObj.Top.Security.Count) Id: $($topObj.Top.Security.Id) ."
+				$swSecTop.Stop()
+				Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) processed in $($swSecTop.Elapsed.TotalMilliseconds) [milliseconds] ." 
+
+				Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($summary.Security.Top.Count) Id: $($summary.Security.Top.Id) ProviderName: $($summary.Security.Top.ProviderName) ."
 
                 BREAK
 
@@ -274,7 +212,7 @@ Function Set-Top{
     
 }# Foreach 
 
-Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($($($topObj | ConvertTo-Json)))"
+Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($($($summary | ConvertTo-Json)))"
 
 @( 'r' ) | ForEach-Object -Process{ Clear-Variable $_ -EA SilentlyContinue ; Remove-Variable $_ -EA SilentlyContinue } 
 
@@ -283,15 +221,30 @@ Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($($($topObj
 if( !(Test-Path $csvFileName -PathType Leaf) )
 {
 
-    [System.Collections.ArrayList]$csvHeader = @( "DateTime" ) 
-
+    [System.Collections.ArrayList]$csvHeader = @() 
+	
+	$csvHeader += "DateTime"
     $csvHeader += "$($d)"
-    $csvHeader += "SystemErrorTopId$($d)SystemErrorTopCount$($d)SystemErrorTopProviderName"
+    $csvHeader += "SystemErrorTopId"
+	$csvHeader += "$($d)"
+	$csvHeader += "SystemErrorTopCount"
+	$csvHeader += "$($d)"
+	$csvHeader += "SystemErrorTopProviderName"
     $csvHeader += "$($d)"
-    $csvHeader += "ApplicationErrorTopId$($d)ApplicationErrorTopCount$($d)ApplicationErrorTopProviderName"
+	
+    $csvHeader += "ApplicationErrorTopId"
+	$csvHeader += "$($d)"
+	$csvHeader += "ApplicationErrorTopCount"
+	$csvHeader += "$($d)"
+	$csvHeader += "ApplicationErrorTopProviderName"
     $csvHeader += "$($d)"
-    $csvHeader += "SecurityTopId$($d)SecurityTopId$($d)SecurityTopCount"
-
+    	
+	$csvHeader += "SecurityTopId"
+	$csvHeader += "$($d)"
+	$csvHeader += "SecurityTopCount"
+	$csvHeader += "$($d)"
+	$csvHeader += "SecurityTopProviderName"
+	
     [string]$csvHeader = "$csvHeader".Replace(' ','')    
 
     Try{
@@ -310,13 +263,29 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 
 }
 
-[System.Collections.ArrayList]$CsvData = @( $start2 ) 
+[System.Collections.ArrayList]$CsvData = @()
+
+$CsvData += "$start2" 
 $CsvData += "$($d)"
-$CsvData += "$($topObj.Top.System.Error.Id)$($d)$($topObj.Top.System.Error.Count)$($d)$($topObj.Top.System.Error.ProviderName)"
+$CsvData += "$($summary.System.Error.Top.Id)"
 $CsvData += "$($d)"
-$CsvData += "$($topObj.Top.Application.Error.Id)$($d)$($topObj.Top.Application.Error.Count)$($d)$($topObj.Top.Application.Error.ProviderName)"
+$CsvData += "$($summary.System.Error.Top.Count)"
 $CsvData += "$($d)"
-$CsvData += "$($topObj.Top.Security.Id)$($d)$($topObj.Top.Security.Count)"
+$CsvData += "$($summary.System.Error.Top.ProviderName)"
+$CsvData += "$($d)"
+
+$CsvData += "$($summary.Application.Error.Top.Id)"
+$CsvData += "$($d)"
+$CsvData += "$($summary.Application.Error.Top.Count)"
+$CsvData += "$($d)"
+$CsvData += "$($summary.Application.Error.Top.ProviderName)"
+$CsvData += "$($d)"
+
+$CsvData += "$($summary.Security.Top.Id)"
+$CsvData += "$($d)"
+$CsvData += "$($summary.Security.Top.Count)"
+$CsvData += "$($d)"
+$CsvData += "$($summary.Security.Top.ProviderName)"
 
 [string]$CsvData = "$CsvData".Replace(' ','')  
 
@@ -335,7 +304,6 @@ Catch{
 
 }
 
-$topObj    = $null
 $CsvHeader = ""
 $CsvData   = ""
 

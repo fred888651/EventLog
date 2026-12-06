@@ -57,22 +57,11 @@ Function Get-WinEventLogParallel
     {
 
 		$error.clear()
-
-		# Event log query
-		[uint32]$sec    = 15*60
-		[uint32]$offset = 1
-		$start          = (Get-Date).AddSeconds(-$sec)
-		$end            = (Get-Date).AddSeconds(-$offset)
 		
 		$sw1 = [System.Diagnostics.Stopwatch]::StartNew()
 		
-		Set-Location $homeDir
-		. .\Get-DateTimeFQDN.ps1
-
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script start ."
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Cpu cores: '$($throttleLimit)' ."
-
-		
 
 		if( $ThrottleLimit -lt 1 )
 		{
@@ -82,38 +71,11 @@ Function Get-WinEventLogParallel
 
 		}
 
-		Set-Location $homeDir
-		. .\Get-UptimeSeconds.ps1
-
-
-		[double]$MinUptimeSeconds = (15*60*60)
-
-		if( (Get-UptimeSeconds) -lt $MinUptimeSeconds )
-		{
-
-			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime < '$($MinUptimeSeconds)' [seconds] ."
-
-		}
-		else
-		{
-
-			Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime >= '$($MinUptimeSeconds)' [seconds] ."
-
-		}
-		
-	Set-Location $homeDir
-	. .\Set-WindowTitle.ps1
-	"$($myInvocation.myCommand.name)" | Set-WindowTitle
-
+	
     }
     Process
     {
-
-	$fqdn = [system.net.dns]::GetHostByName($env:COMPUTERNAME).hostname
-
-	$ip = [system.net.dns]::GetHostByName($env:COMPUTERNAME).addresslist.IpAddressToString | convertto-json
-	Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($ip) ."
-
+	
 	@(
 
 		'System',
@@ -127,16 +89,9 @@ Function Get-WinEventLogParallel
 				write-verbose "$($_.LogMode) $($_.MaximumSizeInBytes) $($_.recordCount) $($_.logname)"
 
 			} # Foreach
+	
 	} # Foreach
-
-
-
-	# cliXML FileName
-    $start2 = $start.tostring("yyyy-MM-dd_HHmm")
-
-	# CSV filename
-	$start3 = $start.tostring("yyyy-MM-dd")
-
+	
 	# Build event log queries
     $query                        = @{}
 
@@ -155,10 +110,10 @@ Function Get-WinEventLogParallel
 
                 $q = $_
                 [System.Collections.ArrayList]$r = @()
-
-				Set-Location $USING:HomeDir
-				. .\Get-DateTimeFQDN.ps1
-
+				
+				# Do not load this function from $homeDir - TODO: Solve issue with $USING:Get-DateTimeFQDN not working inside parallel loop
+				Function Get-DateTimeFQDN{RETURN [string]"$((Get-Date).ToString("o")) $([System.Net.Dns]::GetHostByName($env:COMPUTERNAME).hostname)";}
+				
                 Try
                 {
 
@@ -307,13 +262,6 @@ Function Get-WinEventLogParallel
 						}
 
 						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s exported to $($cliXMLfile) ."
-
-						$r | ForEach-Object -Process {
-
-								Write-Debug "$($_.timecreated) $($_.id) $($_.level) $($_.providername) $($_.recordid) $($_.message)"
-
-						}
-
 						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s found ."
 
 						# Clean up
@@ -339,12 +287,6 @@ Function Get-WinEventLogParallel
     {
 
 
-			if( $sw1.ElapsedMilliseconds/1000 -ge [double](15*60*60) ){
-
-				write-error	"$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script runtime > 15 minutes ."
-
-			}
-
 		# Remove no events found exception, why is this a terminating exception?
 		# Non critical for this project, remove from $error variable
 		For($i=$error.count ; $i -gt 0 ; $i--){
@@ -365,6 +307,5 @@ Function Get-WinEventLogParallel
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script executed in $($sw1.elapsedMilliseconds) [ms] with $($error.count) error/s ."
         $sw1.stop()
 		
-
 	}
 }

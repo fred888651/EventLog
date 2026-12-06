@@ -66,6 +66,7 @@ Set-Location $homeDir
 		{
 				
 			Write-Warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) CSV has enough data == $($CsvHasEnoughData) ."
+			( 'a' ) | foreach-object -process { clear-variable $_ -EA silentlyContinue ; remove-variable $_ -EA silentlyContinue }
 			
 		}
 		
@@ -128,12 +129,25 @@ Set-Location $homeDir
 			Write-StandardDeviation
 			
 		}
+		
+		# Check security event log for high risk event ids 
+		# Check last 15 minutes 
+		# (Check 24 hours could take some time on high load servers...)
+		
+		if($CsvHasEnoughData)
+		{
 
+			Set-Location $homeDir
+			. .\Get-SecurityRisk.ps1
+			Get-SecurityRisk
+			
+		}
+		
 		# Read all latest cliXML files, write json file
 		
-			Set-Location $homeDir
-			. .\Write-SummaryFile.ps1
-			Write-SummaryFile
+			#Set-Location $homeDir
+			#. .\Write-SummaryFile.ps1
+			#Write-SummaryFile
 
 		
 ###############################################################################
@@ -148,8 +162,9 @@ if(Test-IsMidnight)
 {
 
 #TESTOLLE
-[uint16]$days = 7
 #[uint16]$days = 30
+[uint16]$days = 7
+[uint16]$daysC = 4*$days
 
 #
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress cliXML older than $($days) [days] ."
@@ -161,7 +176,6 @@ Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete uncomp
 Get-ChildItem $dataDir -file -filter '*.cliXML' | where-object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
 
 #  
-[uint16]$daysC = 4*$days
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed cliXML older than $($daysC) [days] ."
 Get-ChildItem $zipDir -file -filter '*.zip' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false  
 
@@ -176,6 +190,15 @@ Get-ChildItem $summaryDir -file -filter 'summary*.json' | Where-Object{$_.Creati
 # 
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete graph/svg files older than $($days) [days] ."
 Get-ChildItem $graphDir -file -filter '*.svg' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+
+# 
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete security risk/txt files older than $($daysC) [days] ."
+Get-ChildItem $secDir -file -filter 'security*.txt' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+
+#
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete security risk top/json files older than $($daysC) [days] ."
+Get-ChildItem $secDir -file -filter 'security*.json' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+
 
 } # if( Test-IsMidnight )
 

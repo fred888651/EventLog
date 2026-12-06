@@ -6,26 +6,32 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Force -Confirm:$false
 	$start          = (Get-Date).AddSeconds(-$sec)
 	$end            = (Get-Date).AddSeconds(-$offset)
 		
-	# Short FileName
+	# long FileName
     $start2 = $start.tostring("yyyy-MM-dd_HHmm")
 
-	# long filename
+	# short filename
 	$start3 = $start.tostring("yyyy-MM-dd")
 
-$homeDir = "$env:SYSTEMDRIVE\SCRIPTS\Get-WinEventLogParallel"
+$homeDir = "FileSystem::$env:SYSTEMDRIVE\SCRIPTS\Get-WinEventLogParallel"
+
 Set-Location $homeDir
 . .\Get-DateTimeFQDN.ps1
-
+. .\Set-Path.ps1
+ 
 # Create folder, if not exist
 		
-		$logDir     = join-path $homeDir "Log"
-		$dataDir    = join-path $homeDir "cliXML"
-		$CsvDir     = join-path $homeDir "CSV"
-		$GraphDir   = join-path $homeDir "Graph"
-		$zipDir     = join-path $dataDir "Archive"
-		$SummaryDir = join-path $homeDir "Summary"
+		$path = Set-Path
 		
-
+		$homeDir 	= $path.homeDir.FolderFullName 
+		$logDir     = $path.logDir.FolderFullName
+		$dataDir    = $path.dataDir.FolderFullName 
+		$CsvDir     = $path.CsvDir.FolderFullName
+		$GraphDir   = $path.GraphDir.FolderFullName
+		$zipDir     = $path.ZipDir.FolderFullName
+		$SummaryDir = $path.SummaryDir.FolderFullName 
+		$SecDir 	= $path.SecDir.FolderFullName 
+		$TESTOLLE 	= $path.TESTOLLE.FolderFullName 
+		
 			@(
 				
 				$logDir,
@@ -33,8 +39,10 @@ Set-Location $homeDir
 				$CsvDir,
 				$GraphDir,
 				$zipDir,
-				$SummaryDir
-				
+				$SummaryDir,
+				$SecDir,
+				$TESTOLLE
+			
 			) | foreach-object -process{
 
 				if( !(Test-Path $_ -IsValid) )
@@ -58,21 +66,13 @@ Set-Location $homeDir
 		
 		# Start log file
 		# WORKAROUND: Remove FileSystem:: from $logDir (powershell 7.6.10) so start-transcript do not throw error
-		$logDir2 = $logDir.replace("FileSystem::","")
-		Start-Transcript -OutputDirectory $logDir2
+		$logDirTranscript = $logDir.replace("FileSystem::","")
+		Start-Transcript -OutputDirectory $logDirTranscript
 		
-		$verbosePreference = "CONTINUE"
-		$debugPreference = "CONTINUE"
+		$FQDN = [System.net.dns]::GetHostByName($env:COMPUTERNAME).hostname 
+		$IP   = [System.net.dns]::GetHostByName($env:COMPUTERNAME).addressList.ipAddressToString
 		
-		$sw0 = [System.Diagnostics.Stopwatch]::StartNew()
-		
-		Set-Location $homeDir
-		. .\Set-WindowTitle.ps1
-		"$($myInvocation.myCommand)" | Set-WindowTitle
-		
-		Set-Location $homeDir
-		. .\Set-PSScriptBlockLogging.ps1
-		Set-PSScriptBlockLogging -Enable:$true 
+		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Running as user '$($env:USERNAME)' FQDN: '$($FQDN)' IP: '$($ip)'"
 
 		# Cmd-Let Get-WinEvent only available in windows OS.
 		if( !($IsWindows) )
@@ -84,12 +84,26 @@ Set-Location $homeDir
 
 		}
 
+		$verbosePreference = "CONTINUE"
+		$debugPreference = "CONTINUE"
+		
+		$sw0 = [System.Diagnostics.Stopwatch]::StartNew()
+		
+		Set-Location $homeDir
+		. .\Set-WindowTitle.ps1
+		"$($myInvocation.myCommand)" | Set-WindowTitle
+		
+		. .\Set-PSScriptBlockLogging.ps1
+		Set-PSScriptBlockLogging -Enable:$true 
+
+		
+
 Set-Location $homeDir
 . .\Test-IsAdministrator.ps1
 . .\Test-DiskSpaceLow.ps1
 . .\Test-CpuLoadIsHigh.ps1
 . .\Test-DiskSpaceLow.ps1
-
+. .\Init-SummaryObject.ps1 
 
 		# Require admin
 		If( !(Test-IsAdministrator) )
@@ -104,18 +118,22 @@ Set-Location $homeDir
 		if( $PSVersionTable.PSVersion.major -lt '7')
 		{
 
-			Write-Warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Powershell version 7.x required ."
-			RETURN
-
+			Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Powershell version 7.x required (async) ."
+			
+			stop-transcript
+			Exit 
+			
 		}
-
+		
+		# Write a warning if high cpu Load
 		if(Test-CpuLoadIsHigh)
 		{
 
 			write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) High Cpu Load ."
 
 		}
-
+		
+		# Write a warning if low free diskspace (on OS drive)
 		if(Test-DiskSpaceLow)
 		{
 
@@ -123,13 +141,17 @@ Set-Location $homeDir
 
 		}
 
-if( (get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue).state -eq 'Running' )
-{
-	
-	Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) This task already running ."
-	# stop-transcript ; exit 
-	
-}
+		if( (get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue).state -eq 'Running' )
+		{
+			
+			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) This task already running ."
+			
+			get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue | ConvertTo-Json | Write-Warning 
+			
+			#stop-transcript
+			#exit 
+			
+		}
 
 
 ##########################################################################
@@ -148,14 +170,30 @@ Get-WinEventLogParallel -verbose -debug
 ##########################################################################
 ##########################################################################
 ##########################################################################
-# Start main script
+# END: Start main script
 ##########################################################################
 ##########################################################################
 ##########################################################################
 
+
+
+
+##########################################################################
+##########################################################################
+##########################################################################
 # Post processing, statistics etc
-set-location $homeDir
+##########################################################################
+##########################################################################
+##########################################################################
 
-# dot source to access parent scope for variables
-# . .\. .\post.ps1 
+# NB! dot source to access parent scope for variables '. .\post.ps1' 
+# .\post.ps1 --> script can --> ***NOT*** <-- read parent scope (ie from THIS script)
 . .\post.ps1
+
+##########################################################################
+##########################################################################
+##########################################################################
+# END: Post processing, statistics etc
+##########################################################################
+##########################################################################
+##########################################################################

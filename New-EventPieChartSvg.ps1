@@ -29,11 +29,14 @@ function New-EventPieChartSvg {
 
 	)
 
+	
+	# .NET do not support FileSystem::
+	$SvgFileName = $SvgPath.replace('FileSystem::','')
+	$CsvPath     = $CsvPath.replace('FileSystem::','')
+	
 	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) CSV input file full name: '$($CsvPath)' ."
 	
-	$SvgFileName = $SvgPath.replace('FileSystem::','')
-	
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Graph output file full name: '$($SvgPath)' ."
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Graph output file full name: '$($SvgFileName)' ."
 
     if (!(Test-Path $CsvPath)) {
 
@@ -49,12 +52,10 @@ function New-EventPieChartSvg {
 
 	}
 
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) SvgFileName == $SvgFileName"
-    
-    $lines = [System.IO.File]::ReadAllLines($SvgFileName)
+    $lines = [System.IO.File]::ReadAllLines($CsvPath)
 	
 	
-	if ($lines.Count -lt 2) {
+	if ($lines.Count -le 1) {
 
         write-error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) CSV contains no data rows."
 		RETURN

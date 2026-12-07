@@ -112,9 +112,11 @@ Function Get-WinEventLogParallel
                 [System.Collections.ArrayList]$r = @()
 				
 				# Do not load this function from $homeDir - TODO: Solve issue with $USING:Get-DateTimeFQDN not working inside parallel loop
-				Function Get-DateTimeFQDN{RETURN [string]"$((Get-Date).ToString("o")) $([System.Net.Dns]::GetHostByName($env:COMPUTERNAME).hostname)";}
-				
-                Try
+				Function Get-FQDN{ RETURN [string]"$([System.Net.Dns]::GetHostByName($env:COMPUTERNAME).hostname)";}
+				Function Get-DateTime{ RETURN [string]"$((Get-Date).ToString("o"))";}
+				Function Get-DateTimeFQDN{ RETURN [string]"$($(Get-DateTime)) $($(Get-FQDN))";}
+                
+				Try
                 {
 
                    Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Query $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
@@ -142,7 +144,7 @@ Function Get-WinEventLogParallel
                         {
 
 							[string]$eType = "SystemError"
-                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($(Get-FQDN)).cliXML"
 
 
                         }
@@ -151,7 +153,7 @@ Function Get-WinEventLogParallel
                         {
 
                             [string]$eType = "SystemWarning"
-                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($(Get-FQDN)).cliXML"
 
                         }
 
@@ -159,7 +161,7 @@ Function Get-WinEventLogParallel
                         {
 
                             [string]$eType = "SystemInformation"
-                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($(Get-FQDN)).cliXML"
 
                         }
 
@@ -167,7 +169,7 @@ Function Get-WinEventLogParallel
                         {
 
                             [string]$eType = "ApplicationError"
-                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($(Get-FQDN)).cliXML"
 
                         }
 
@@ -175,7 +177,7 @@ Function Get-WinEventLogParallel
                         {
 
                             [string]$eType = "ApplicationWarning"
-                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($(Get-FQDN)).cliXML"
 
                         }
 
@@ -183,7 +185,7 @@ Function Get-WinEventLogParallel
                         {
 
                             [string]$eType = "ApplicationInformation"
-                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($(Get-FQDN)).cliXML"
 
                         }
 
@@ -191,7 +193,7 @@ Function Get-WinEventLogParallel
                         {
 
                             [string]$eType = "Security"
-                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($USING:fqdn).cliXML"
+                            $cliXMLFile = $USING:dataDir + "\" + "$($eType)_$($USING:start2)_$($(Get-FQDN)).cliXML"
 
                         }
 

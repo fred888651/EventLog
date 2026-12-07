@@ -262,8 +262,6 @@ $SecurityId = @{
 
 }
 
-
-
 # Build RegEx 
 
 [System.Collections.ArrayList]$rx = @()
@@ -272,22 +270,21 @@ $SecurityId = @{
  
 $SecurityId.HighRisk.Values.Id | ForEach-Object -Process{
 
-    if( $i -eq ($SecurityId.HighRisk.Values.Id | Measure-Object).count ){
-        
-        $rx += $_
-        [string]$RegEx = "$rx".Replace(' ','')
-        $rx.clear() 
+		if( $i -eq ($SecurityId.HighRisk.Values.Id | Measure-Object).count ){
+			
+			$rx += $_
+			[string]$RegEx = "$rx".Replace(' ','')
+			$rx.clear() 
 
-    }
-    else
-    {
+		}
+		else
+		{
 
-        $rx += $_ + "|"
+			$rx += $_ + "|"
 
-    } 
+		} 
 
-
-$i++
+	$i++
 
 }
 
@@ -379,10 +376,9 @@ PARAM(
 	
 	
 	# CSV 
-	$HighRiskCSVFullName = Join-Path $CsvDir "Security-HighRisk-$($start2)-$($fqdn).CSV"
+	$HighRiskCSVFullName = Join-Path $CsvDir "Security-HighRisk-$($fqdn).CSV"
 	
-	# Write CSV Header if file do not exist
-	
+	# Write CSV Header to new file, if file do not exist
 	
 	if( !(test-path $HighRiskCSVFullName -pathtype leaf) )
 	{
@@ -395,9 +391,18 @@ PARAM(
 		
 		[string]$CSVHeader = "$CSVHeader".replace(' ','')
 		
-		$CSVHeader | out-file $HighRiskCSVFullName -encoding UTF8 -force -confirm:$false | out-null 
+		Try{
 		
-		write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Created new file $CsvHeader --> $HighRiskCSVFullName"
+			$CSVHeader | out-file $HighRiskCSVFullName -encoding UTF8 -force -confirm:$false -EA STOP | out-null 
+			write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Created new file $CsvHeader --> $HighRiskCSVFullName"
+		
+		}
+		Catch{
+			
+			write-error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Create new file failed $HighRiskCSVFullName"
+			write-error $_
+			
+		}
 		
 	}
 		
@@ -412,13 +417,25 @@ PARAM(
 		
 		[string]$CSVData = "$CSVData".replace(' ','')
 		
-		$CSVData | out-file $HighRiskCSVFullName -encoding UTF8 -append -force -confirm:$false | out-null 
+		Try{
 		
-		write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Appended data $CSVData --> $HighRiskCSVFullName"
-		
-	$filtered = @()
-	$eDataTop = @() 
+			$CSVData | out-file $HighRiskCSVFullName -encoding UTF8 -Append -force -confirm:$false -EA STOP | out-null 
+			write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Appended data $CSVData --> $HighRiskCSVFullName"
+			
+		}
+		Catch{
+			
+			write-error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Appended data failed $CSVData --> $HighRiskCSVFullName"
+			write-error $_
+			
+		}
+		Finally{
+				
+				$filtered = @()
+				$eDataTop = @() 
 
+		}
+	
 }
 
 Write-SecurityRisk

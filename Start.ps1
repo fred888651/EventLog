@@ -69,11 +69,13 @@ Set-Location $homeDir
 		$logDirTranscript = $logDir.replace("FileSystem::","")
 		Start-Transcript -OutputDirectory $logDirTranscript
 		
-		$FQDN = [System.net.dns]::GetHostByName($env:COMPUTERNAME).hostname 
-		$IP   = [System.net.dns]::GetHostByName($env:COMPUTERNAME).addressList.ipAddressToString
+		Function Get-FQDN{ RETURN [System.net.dns]::GetHostByName($env:COMPUTERNAME).hostname }
+		Function Get-IP{ RETURN [System.net.dns]::GetHostByName($env:COMPUTERNAME).addressList.ipAddressToString | ConvertTo-Json }
 		
-		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Running as user '$($env:USERNAME)' FQDN: '$($FQDN)' IP: '$($ip)'"
-
+		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Running as user '$($env:USERNAME)' FQDN: $($(Get-FQDN)) IP: $($(Get-IP))"
+		
+		& quser.exe | ConvertTo-Json | Write-Verbose 
+		
 		# Cmd-Let Get-WinEvent only available in windows OS.
 		if( !($IsWindows) )
 		{
@@ -147,18 +149,18 @@ Set-Location $homeDir
 			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime < '$($MinUptimeSeconds)' [seconds] ."
 			
 		}
+		
+		
+Set-Location $homeDir
+. .\Test-OnPremDomainJoined.ps1 
+. .\Test-EntraJoined.ps1 
+. .\Test-IntuneEnrolled.ps1 
+. .\Test-WorkplaceJoined.ps1 
 
-		#if( (get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue).state -eq 'Running' )
-		#{
-			
-		#	Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) This task already running ."
-			
-		#	get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue | ConvertTo-Json | Write-Warning 
-			
-			#stop-transcript
-			#exit 
-			
-		#}
+Test-OnPremDomainJoined 
+Test-EntraJoined
+Test-WorkplaceJoined 
+Test-IntuneEnrolled 
 
 
 ##########################################################################

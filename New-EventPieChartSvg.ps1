@@ -31,7 +31,8 @@ function New-EventPieChartSvg {
 
 	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) CSV input file full name: '$($CsvPath)' ."
 	
-	$SvgFileName = $SvgPath 
+	$SvgFileName = $SvgPath.replace('FileSystem::','')
+	
 	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Graph output file full name: '$($SvgPath)' ."
 
     if (!(Test-Path $CsvPath)) {

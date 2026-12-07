@@ -17,7 +17,7 @@ $homeDir = "FileSystem::$env:SYSTEMDRIVE\SCRIPTS\Get-WinEventLogParallel"
 Set-Location $homeDir
 . .\Get-DateTimeFQDN.ps1
 . .\Set-Path.ps1
- 
+
 # Create folder, if not exist
 		
 		$path = Set-Path
@@ -103,7 +103,7 @@ Set-Location $homeDir
 . .\Test-DiskSpaceLow.ps1
 . .\Test-CpuLoadIsHigh.ps1
 . .\Test-DiskSpaceLow.ps1
-. .\Init-SummaryObject.ps1 
+. .\Get-UptimeSeconds.ps1
 
 		# Require admin
 		If( !(Test-IsAdministrator) )
@@ -140,18 +140,25 @@ Set-Location $homeDir
 			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Disk free space low ."
 
 		}
+		
+		[double]$MinUptimeSeconds = 15*60 
+		If( (Get-UptimeSeconds) -lt $MinUptimeSeconds ){
+			
+			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Uptime < '$($MinUptimeSeconds)' [seconds] ."
+			
+		}
 
-		if( (get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue).state -eq 'Running' )
-		{
+		#if( (get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue).state -eq 'Running' )
+		#{
 			
-			Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) This task already running ."
+		#	Write-warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) This task already running ."
 			
-			get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue | ConvertTo-Json | Write-Warning 
+		#	get-scheduledtask -TaskName 'Get-WinEventLogParallel' -EA SilentlyContinue | ConvertTo-Json | Write-Warning 
 			
 			#stop-transcript
 			#exit 
 			
-		}
+		#}
 
 
 ##########################################################################
@@ -161,6 +168,9 @@ Set-Location $homeDir
 ##########################################################################
 ##########################################################################
 ##########################################################################
+
+. .\Init-SummaryObject.ps1 
+[system.collections.hashtable]$Summary = Init-SummaryObject 
 
 [string]$CsvDelimiter = ','
 

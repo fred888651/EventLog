@@ -311,7 +311,15 @@ Get-ChildItem $dataDir -file -filter 'Security*.cliXML' | Where-Object {$_.creat
 
 Function Write-SecurityRisk{
 [CmdletBinding()]
-PARAM()
+PARAM(
+
+[Parameter(Mandatory=$false)]
+[ValidateSet(",", ";")]
+[string]$Delimiter = $CSVDelimiter
+
+)
+	
+	$d = $Delimiter
 	
 	### Always write to file, even if no events
 	### Security event log is usually very very busy, put in a timer, nice to have in event log, if running on a primary domain controller w lots of users/logins etc
@@ -375,7 +383,6 @@ PARAM()
 	
 	# Write CSV Header if file do not exist
 	
-	$d = CSVDelimiter
 	
 	if( !(test-path $HighRiskCSVFullName -pathtype leaf) )
 	{

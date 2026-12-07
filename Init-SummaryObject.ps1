@@ -5,7 +5,7 @@ Function Init-SummaryObject{
 			
 			# Summary storage object
 			
-			$Summary = @{
+			[System.Collections.Hashtable]$Summary = @{
 
 				'DateTime' = $start2
 				'FQDN' = $fqdn
@@ -93,7 +93,8 @@ Function Init-SummaryObject{
 				}
 
 			} # Summary
-			
-		write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Created empty nested hashtable: $($($summary | convertto-json)) ."
-
+		
+		write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name)"
+		$Summary | ConvertTo-Json -Depth 3 | ForEach-Object -Process{ Write-Debug "$($_)" }
+		RETURN [System.Collections.Hashtable]$Summary 
 }

@@ -48,9 +48,12 @@ function New-EventPieChartSvg {
 
 	}
 
-    $lines = [System.IO.File]::ReadAllLines($CsvPath)
-
-    if ($lines.Count -lt 2) {
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) SvgFileName == $SvgFileName"
+    
+    $lines = [System.IO.File]::ReadAllLines($SvgFileName)
+	
+	
+	if ($lines.Count -lt 2) {
 
         write-error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) CSV contains no data rows."
 		RETURN

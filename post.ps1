@@ -91,10 +91,10 @@ Set-Location $homeDir
 			set-location $homeDir
 			. .\New-EventPieChartSvg.ps1
 
-			$csvFileName = join-path $CsvDir "welp15m.CSV"
+			$CsvFileName = join-path $CsvDir "welp15m.CSV"
 			$SvgPath     = join-path $graphDir "$($start2).SVG"
 				
-			New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter 
+			New-EventPieChartSvg -CsvPath $CsvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter 
 		
 		}
 		

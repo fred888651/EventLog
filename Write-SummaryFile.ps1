@@ -7,90 +7,17 @@
 #
 ###
 Function Write-SummaryFile{
+[CmdletBinding()]
+PARAM()
 
-# Summary storage object
-			$Summary = @{
-
-				'DateTime' = $start2
-				'FQDN' = $fqdn
-
-				'System' = @{
-
-					'Error' = @{ 
-					
-						Count = '0' 
-						StandardDeviation = '0'
-						TopID = 'NA'
-						TopCount = 'NA'
-						#Outlier = 'NA' # median X (3 X standarddeviation (sample) )
-						
-					}
-					
-					'Warning' = @{ 
-					
-						Count = '0' 
-						StandardDeviation = '0'
-						TopID = 'NA'
-						TopCount = 'NA'
-
-					}
-					
-					'Information' = @{ 
-					
-						Count = '0' 
-						StandardDeviation = '0'
-						TopID = 'NA'
-						TopCount = 'NA'
-
-					}
-
-				}
-
-				'Application' = @{
-
-					'Error' = @{ 
-					
-						Count = '0' 
-						StandardDeviation = '0'
-						TopID = 'NA'
-						TopCount = 'NA'
-						
-					}
-					
-					'Warning' = @{ 
-					
-						Count = '0' 
-						StandardDeviation = '0'
-						TopID = 'NA'
-						TopCount = 'NA'
-
-					}
-					
-					'Information' = @{ 
-					
-						Count = '0' 
-						StandardDeviation = 'NA'
-						TopID = 'NA'
-						TopCount = 'NA'
-
-					}
-
-				}
-
-				'Security' = @{
-
-					Count = '0'
-					StandardDeviation = '0'
-					TopID = 'NA'
-					TopCount = 'NA'
-					HighRiskCount = 'NA'
-					
-
-				}
-
-			} # Summary
+Set-Location $homeDir 
+. .\Init-SummaryObject.ps1 
+Init-SummaryObject 
 
 			Function Set-Count{
+				
+				[CmdletBinding()]
+				PARAM()
 
 							Switch($eType){
 
@@ -259,14 +186,13 @@ Function Write-SummaryFile{
 
 					Try{
 
-						$eType = $_
+						$eType = $_ # Event type 
 
 						$eFile = (Get-ChildItem -Path $dataDir -File -Filter "$($eType)*.cliXML" -EA STOP | select-object creationtime,length,fullname | sort-object creationTime -descending | select-object -first 1).FullName
 
 						$o = Import-cliXML -Path $eFile -EA STOP
 
 						Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Read cliXML file '$($eFile)' ."
-
 
 					}
 					Catch{
@@ -284,6 +210,7 @@ Function Write-SummaryFile{
 								
 								$summary.system.error.count = $o.count
 								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								BREAK
 								
 							}
 							
@@ -292,6 +219,7 @@ Function Write-SummaryFile{
 								
 								$summary.application.error.count = $o.count 
 								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								BREAK
 								
 							}
 							
@@ -300,6 +228,7 @@ Function Write-SummaryFile{
 								
 								$summary.security.count = $o.count 
 								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								BREAK
 								
 							}
 							
@@ -308,6 +237,7 @@ Function Write-SummaryFile{
 								
 								$summary.system.warning.count = $o.count 
 								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								BREAK
 								
 							}
 							
@@ -316,6 +246,7 @@ Function Write-SummaryFile{
 								
 								$summary.application.warning.count = $o.count 
 								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								BREAK
 								
 							}
 							
@@ -325,6 +256,7 @@ Function Write-SummaryFile{
 								
 								$summary.system.information.count = $o.count 
 								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								BREAK
 								
 							}
 							
@@ -333,6 +265,7 @@ Function Write-SummaryFile{
 								
 								$summary.application.information.count = $o.count 
 								Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($_)' == '$($o.count)' ."								
+								BREAK
 								
 							}
 							
@@ -346,10 +279,9 @@ Function Write-SummaryFile{
 
 	$SummaryFile = Join-Path $SummaryDir "Summary_$($start2).json"
 
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Summary data--> $($($Summary | ConvertTo-Json)) ."
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Summary: $($($Summary | ConvertTo-Json)) ."
 
 	Try{
-
 
 		$Summary | ConvertTo-Json | out-file $SummaryFile -encoding UTF8 -Force -Confirm:$false -EA STOP
 		write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Summary --> '$($SummaryFile)' ."
@@ -361,8 +293,5 @@ Function Write-SummaryFile{
 		write-error $_
 
 	}
-
-	#Clear
-	$summary = @{}
 
 }

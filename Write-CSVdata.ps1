@@ -83,93 +83,105 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 
 					{$_ -eq 'SystemError'}
 					{ 
+				
+						$Value = [uint32]$eData.count
 						
-						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
-						{ $eData.Count = [uint32]'0' }
+						if( ($null -eq $value) -OR ($value -match "\s") -OR ($Value -eq " ") )
+						{
+							$Value = [uint32]'0'
+						}
 						
-						$eObj.SystemError           	= [uint32]$eData.count 
-						$Summary.System.Error.Count 	= $eObj.SystemError
-						
-						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						$Summary.System.Error.Count = $Value
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 					
 					}
 					
 					{$_ -eq 'ApplicationError'}
 					{ 
 						
-						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
-						{ $eData.Count = [uint32]'0' }
+						$Value = [uint32]$eData.count
 						
-						$eObj.ApplicationError           	= [uint32]$eData.count
-						$Summary.Application.Error.Count 	= $eObj.ApplicationError
+						if( ($null -eq $value) -OR ($value -match "\s") -OR ($Value -eq " ") )
+						{
+							$Value = [uint32]'0'
+						}
 						
-						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						$Summary.Application.Error.Count = $Value
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 					
 					}
 
 					{$_ -eq 'SystemWarning'}
 					{ 
 					
-						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
-						{ $eData.Count = [uint32]'0' }
+						$Value = [uint32]$eData.count
 						
-						$eObj.SystemWarning 			= [uint32]$eData.count 
-						$Summary.System.Warning.Count 	= $eObj.SystemWarning
+						if( ($null -eq $value) -OR ($value -match "\s") -OR ($Value -eq " ") )
+						{
+							$Value = [uint32]'0'
+						}
 						
-						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						$Summary.System.Warning.Count = $Value
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
 					
 					{$_ -eq 'ApplicationWarning'}{ 
 					
-						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
-						{ $eData.Count = [uint32]'0' }
+						$Value = [uint32]$eData.count
 						
-						$eObj.ApplicationWarning 			= [uint32]$eData.count
-						$Summary.Application.Warning.Count 	= $eObj.ApplicationWarning	
-
-						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						if( ($null -eq $value) -OR ($value -match "\s") -OR ($Value -eq " ") )
+						{
+							$Value = [uint32]'0'
+						}
+						
+						$Summary.Application.Warning.Count = $Value
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
 
 					{$_ -eq 'SystemInformation'}
 					{ 
+					
+						$Value = [uint32]$eData.count
 						
-						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
-						{ $eData.Count = [uint32]'0' }
+						if( ($null -eq $value) -OR ($value -match "\s") -OR ($Value -eq " ") )
+						{
+							$Value = [uint32]'0'
+						}
 						
-						$eObj.SystemInformation 			= [uint32]$eData.count
-						$Summary.System.Information.Count 	= $eObj.SystemInformation
-
-						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						$Summary.System.Information.Count = $Value
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
 					
 					{$_ -eq 'ApplicationInformation'}
 					{ 
+					
+						$Value = [uint32]$eData.count
 						
-						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
-						{ $eData.Count = [uint32]'0' }
+						if( ($null -eq $value) -OR ($value -match "\s") -OR ($Value -eq " ") )
+						{
+							$Value = [uint32]'0'
+						}
 						
-						
-						$eObj.ApplicationInformation 			= [uint32]$eData.count 
-						$Summary.Application.Information.Count 	= $eObj.ApplicationInformation
-
-						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						$Summary.Application.Information.Count = $Value
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
 
 					{$_ -eq 'Security'}
 					{ 
 					
-						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
-						{ $eData.Count = [uint32]'0' }
+						$Value = [uint32]$eData.count
 						
-						$eObj.Security 				= [uint32]$eData.count 
+						if( ($null -eq $value) -OR ($value -match "\s") -OR ($Value -eq " ") )
+						{
+							$Value = [uint32]'0'
+						}
 						
-						$Summary.Security.Count 	= $eObj.Security
-					
-						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
+						$Summary.Security.Count = $Value
+						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
 

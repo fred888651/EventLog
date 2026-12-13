@@ -120,11 +120,11 @@ Function Set-Top{
                 $id = (Get-TopId)
                 $summary.System.Error.Top.Id = $id 
 
-                $summary.System.Error.Top..ProviderName = (Get-TopProviderName -Id $id) 
+                $summary.System.Error.Top.ProviderName = (Get-TopProviderName -Id $id) 
+
+				$summary.system.error.top | convertto-json | write-debug 
 
                 Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($summary.System.Error.Top.Count) Id: $($summary.System.Error.Top.Id) ProviderName: $($summary.System.Error.Top.ProviderName) ."
-
-                BREAK
 
             }
 
@@ -139,9 +139,10 @@ Function Set-Top{
 
                 $summary.Application.Error.Top.ProviderName = (Get-TopProviderName -Id $id) 
 				
+				$summary.application.error.top | convertto-json | write-debug 
+				
 				Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($summary.Application.Error.Top.Count) Id: $($summary.Application.Error.Top.Id) ProviderName: $($summary.Application.Error.Top.ProviderName) ."
 
-                BREAK
 
             }
             
@@ -157,16 +158,19 @@ Function Set-Top{
 				$summary.Security.Top.ProviderName = (Get-TopProviderName -Id $id) 
                 
 				$swSecTop.Stop()
+				
+				$summary.security.top | convertto-json | write-debug 
+				
 				Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) processed in $($swSecTop.Elapsed.TotalMilliseconds) [milliseconds] ." 
 
 				Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type) Count: $($summary.Security.Top.Count) Id: $($summary.Security.Top.Id) ProviderName: $($summary.Security.Top.ProviderName) ."
-
-                BREAK
 
             } 
         } # Switch
 
 }
+
+# System error, application error, security only
 
 @(
 
@@ -304,7 +308,8 @@ Catch{
 
 }
 
-$CsvHeader = ""
-$CsvData   = ""
+$CsvHeader   = ""
+$CsvData     = ""
+$csvFileName = ""
 
 } # Get-Top 

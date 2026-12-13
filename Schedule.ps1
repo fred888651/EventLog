@@ -3,8 +3,6 @@ $TaskName = 'Get-WinEventLogParallel'
 $hh = (get-date).Hour
 $mm = (get-date).Minute
 
-[uint32]$mm = (Get-Date).Minute
-
 # Massage minutes to 00, 15, 30 or 45 only
 
 If( !($mm % 15 -eq 0) )

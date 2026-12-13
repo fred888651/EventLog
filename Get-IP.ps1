@@ -1,0 +1,1 @@
+Function Get-IP{ RETURN [System.net.dns]::GetHostByName($env:COMPUTERNAME).addressList.ipAddressToString | ConvertTo-Json }

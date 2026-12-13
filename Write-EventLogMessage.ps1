@@ -5,16 +5,20 @@ function Write-EventLogMessage {
         [Parameter(Mandatory)]
         [ValidateSet("Application", "System")]
         [string]$LogName,
-
+		
+		# Source == ProviderName
         [Parameter(Mandatory)]
         [string]$ProviderName,
 
         [Parameter(Mandatory)]
         [string]$Message,
 
+		# Legacy
         [Parameter(Mandatory)]
+		#[ValidateRange('0','65534')]
         [uint16]$Id,
-
+		
+		# Error = 2 , Warning = 3 , Information = 4
         [Parameter(Mandatory)]
         [ValidateSet('2','3','4')]
         [uint16]$Level
@@ -22,7 +26,15 @@ function Write-EventLogMessage {
 
     try {
 
-        # Create provider/source if it doesn't exist
+		Switch($Level){
+		
+			{$_ -eq '2'}{ Write-Verbose "$($(Get-DateTimeFQDN)) $($MyInvocation.MyCommand.Name) Level $level == Error ." }
+			{$_ -eq '3'}{ Write-Verbose "$($(Get-DateTimeFQDN)) $($MyInvocation.MyCommand.Name) Level $level == Warning ." }
+			{$_ -eq '4'}{ Write-Verbose "$($(Get-DateTimeFQDN)) $($MyInvocation.MyCommand.Name) Level $level == Information ." }
+
+		}
+ 
+		# Create provider/source if it doesn't exist
 
         If( ![System.Diagnostics.EventLog]::SourceExists($ProviderName) )
         {

@@ -47,14 +47,15 @@ Set-Location $homeDir
 		##############################################################################################################
 		##############################################################################################################
 		
-		[boolean]$CsvHasEnoughData = $false 
-		[uint32]$MinCount = '3'
+		[boolean]$CsvHasEnoughData = $false
+		[boolean]$CsvExist = (Test-Path $CsvFullName -pathtype Leaf)	
+		[uint32]$MinCount = 3
 		
 		[string]$CsvFullName = Join-Path $CsvDir "welp15m.csv"
 		[system.collections.arraylist]$a = @() 
 		$a = Import-CSV -path $CsvFullName -delimiter $CsvDelimiter -Encoding UTF8 -EA silentlyContinue
 		
-		if( $a.count -ge $MinCount )
+		if( $CsvExist -AND ($a.count -ge $MinCount) )
 		{
 			
 			$CsvHasEnoughData = $true
@@ -109,6 +110,36 @@ Set-Location $homeDir
 			New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter
 			
 		}
+		
+		# Summary graph every 15 min 
+		
+		. .\Get-SummaryGraphSVG.ps1 
+		
+		@{
+			
+			'System'=@{
+				
+				'Error'=@{ Count = $Summary.system.error.count }
+				'Warning'=@{ Count = $Summary.system.warning.count }
+				'Information'=@{ Count = $Summary.system.information.count }
+			
+			}
+				
+			'Application'=@{
+				
+				'Error'=@{ Count = $Summary.application.error.count }
+				'Warning'=@{ Count = $Summary.application.warning.count }
+				'Information'=@{ Count = $Summary.application.information.count }
+			
+			}
+			
+			'Security'=@{ 
+			
+				Count = $Summary.Security.count 
+			
+			}
+			
+		} | Get-SummaryGraphSVG 
 
 		# Read CSV, last $seconds seconds, write median to CSV
 		
@@ -148,6 +179,8 @@ Set-Location $homeDir
 			#Set-Location $homeDir
 			#. .\Write-SummaryFile.ps1
 			#Write-SummaryFile
+		
+		Write-EventLogMessage -LogName 'Application' -ProviderName "$scriptName" -Message ($summary | convertto-json -depth 3) -Id '0' -Level '4' 
 
 		
 ###############################################################################
@@ -161,48 +194,85 @@ Set-Location $homeDir
 if(Test-IsMidnight)
 {
 
-#TESTOLLE
-#[uint16]$days = 30
-[uint16]$days = 7
-[uint16]$daysC = 4*$days
+# $days + $daysC + $RetentionFactor set in start.ps1
+# how many days to keep data files "artefacts"
 
 #
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress cliXML older than $($days) [days] ."
 $DestinationPath = Join-Path $zipDir "$($start2).zip"
-Get-ChildItem $dataDir -file -filter '*.cliXML' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false 
+$filter = "*.cliXML"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress $filter files older than $($days) [days] ."
+Get-ChildItem $dataDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false 
+$DestinationPath  = ""
 
 #
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete uncompressed cliXML older than $($days) [days] ."
-Get-ChildItem $dataDir -file -filter '*.cliXML' | where-object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+$filter = "*.cliXML"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Remove compressed $filter files older than $($days) [days] ."
+Get-ChildItem $dataDir -file -filter $filter | where-object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
 
 #  
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed cliXML older than $($daysC) [days] ."
-Get-ChildItem $zipDir -file -filter '*.zip' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false  
+$filter = "*.zip"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Remove compressed $filter files older than $($daysC) [days] ."
+Get-ChildItem $zipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false  
 
 # 
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete transcript files older than $($days) [days] ."
-Get-ChildItem $logDir -file -filter '*.txt' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
+$filter = "*.txt"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
+Get-ChildItem $logDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
+
 
 # 
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete summary/json files older than $($days) [days] ."
-Get-ChildItem $summaryDir -file -filter 'summary*.json' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+$filter = "Error*.cliXML"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
+Get-ChildItem $logDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
 
 # 
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete graph/svg files older than $($days) [days] ."
-Get-ChildItem $graphDir -file -filter '*.svg' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
-
-# 
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete security risk/txt files older than $($daysC) [days] ."
-Get-ChildItem $secDir -file -filter 'security*.txt' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+$filter = "Summary*.json"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress $filter files older than $($days) [days] ."
+$DestinationPath = Join-Path $zipDir "Summary_$($start2).zip"
+Get-ChildItem $dataDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false 
+$DestinationPath  = ""
 
 #
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete security risk top/json files older than $($daysC) [days] ."
-Get-ChildItem $secDir -file -filter 'security*.json' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+$filter = "Summary*.json"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed $filter files older than $($days) [days] ."
+Get-ChildItem $summaryDir -file -filter 'summary*.json' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
 
+#
+$filter = "Summary*.zip"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed $filter files older than $($daysC) [days] ."
+Get-ChildItem $ZipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+
+
+# 
+$filter = "*.SVG"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
+Get-ChildItem $graphDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+
+# 
+$filter = "security*.txt"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($daysC) [days] ."
+Get-ChildItem $secDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+
+#
+$filter = "security*.json"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($daysC) [days] ."
+Get-ChildItem $secDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
 
 } # if( Test-IsMidnight )
 
-		
+# $error variable to JSON file
+if($Error.count -ge 1){
+
+	Set-Location $homeDir
+	
+	. .\Export-ErrorCliXML.ps1 
+	
+	$Errors = @($Error)
+	$Errors | Export-ErrorCliXML
+	$Errors.clear() 
+
+}	
+
 Write-Verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand) Script executed in $($sw0.elapsedMilliseconds) [ms] with $($error.count) error/s ."
 $sw0.stop()
 stop-transcript 

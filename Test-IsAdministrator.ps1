@@ -13,7 +13,7 @@ function Test-IsAdministrator{
     }
     catch {
         
-        RETURN $false
-    
+		Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $_"
+        
     }
 }

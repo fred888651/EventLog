@@ -2,8 +2,9 @@
     [CmdletBinding()]
     param()
 	
-	$exePath = (get-command dsregcmd.exe).source
-	if( !(Test-Path $exePath -PathType Leaf ) )
+	$exePath = "$env:WINDIR\System32\dsregcmd.exe"
+	
+	if( ($null -eq $exePath) -OR !(Test-Path $exePath -PathType Leaf ) )
 	{ 
 
 		Write-Warning "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) command '$($exepath)' not found ."

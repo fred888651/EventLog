@@ -322,8 +322,9 @@ PARAM(
 	### Security event log is usually very very busy, put in a timer, nice to have in event log, if running on a primary domain controller w lots of users/logins etc
 	$SecurityHighRiskFullName = Join-Path $secDir "Security-HighRisk-$($start2)-$($fqdn).txt"
 	
-	[System.Collections.ArrayList]$filtered = @()
 	
+	
+	# 23614/157.0006033 == 150,407065346608 == about 150 events/sec on old xeon cpu
 	$swS = [System.Diagnostics.Stopwatch]::StartNew()
 	
 	$filtered = $eData | Select-Object TimeCreated,Id,RecordID,ProviderName,Message | Where-Object{ $_.id -match $regEx }
@@ -352,8 +353,6 @@ PARAM(
 	
 	[uint16]$first = '10'
 	$SecurityHighRiskTopFullName = Join-Path $secDir "Security-HighRisk-Top-$($first)-$($start2)-$($fqdn).json"
-	
-	[System.Collections.ArrayList]$eDataTop = @()
 	
 	$swS = [System.Diagnostics.Stopwatch]::StartNew()
 	
@@ -431,8 +430,8 @@ PARAM(
 		}
 		Finally{
 				
-				$filtered = @()
-				$eDataTop = @() 
+				#$filtered = @()
+				#$eDataTop = @() 
 
 		}
 	
@@ -440,6 +439,18 @@ PARAM(
 
 Write-SecurityRisk
 
-$eData = @()
+# Populate summary 
+if( ($null -eq $filtered.count) -OR ($filtered.count -eq '') -OR ($filtered.count -like " *") )
+{
+
+$Summary.Security.HighRiskCount = [uint32]'0'
+	
+}
+else
+{
+	
+$Summary.Security.HighRiskCount = $filtered.count
+	
+}
 
 }

@@ -83,7 +83,10 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 
 					{$_ -eq 'SystemError'}
 					{ 
-					
+						
+						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
+						{ $eData.Count = [uint32]'0' }
+						
 						$eObj.SystemError           	= [uint32]$eData.count 
 						$Summary.System.Error.Count 	= $eObj.SystemError
 						
@@ -93,7 +96,10 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 					
 					{$_ -eq 'ApplicationError'}
 					{ 
-					
+						
+						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
+						{ $eData.Count = [uint32]'0' }
+						
 						$eObj.ApplicationError           	= [uint32]$eData.count
 						$Summary.Application.Error.Count 	= $eObj.ApplicationError
 						
@@ -104,6 +110,9 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 					{$_ -eq 'SystemWarning'}
 					{ 
 					
+						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
+						{ $eData.Count = [uint32]'0' }
+						
 						$eObj.SystemWarning 			= [uint32]$eData.count 
 						$Summary.System.Warning.Count 	= $eObj.SystemWarning
 						
@@ -113,6 +122,9 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 					
 					{$_ -eq 'ApplicationWarning'}{ 
 					
+						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
+						{ $eData.Count = [uint32]'0' }
+						
 						$eObj.ApplicationWarning 			= [uint32]$eData.count
 						$Summary.Application.Warning.Count 	= $eObj.ApplicationWarning	
 
@@ -122,7 +134,10 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 
 					{$_ -eq 'SystemInformation'}
 					{ 
-					
+						
+						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
+						{ $eData.Count = [uint32]'0' }
+						
 						$eObj.SystemInformation 			= [uint32]$eData.count
 						$Summary.System.Information.Count 	= $eObj.SystemInformation
 
@@ -132,7 +147,11 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 					
 					{$_ -eq 'ApplicationInformation'}
 					{ 
-					
+						
+						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
+						{ $eData.Count = [uint32]'0' }
+						
+						
 						$eObj.ApplicationInformation 			= [uint32]$eData.count 
 						$Summary.Application.Information.Count 	= $eObj.ApplicationInformation
 
@@ -143,7 +162,11 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 					{$_ -eq 'Security'}
 					{ 
 					
+						if( ($null -eq $eData.count) -OR ($eData.count -eq '') -OR ($eData.count -like " *") )
+						{ $eData.Count = [uint32]'0' }
+						
 						$eObj.Security 				= [uint32]$eData.count 
+						
 						$Summary.Security.Count 	= $eObj.Security
 					
 						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($eData.count)' ."
@@ -248,6 +271,11 @@ Catch{
 
 		write-error $_
 
+	}
+	Finally{
+		
+		Write-EventLogMessage -LogName 'Application' -ProviderName "$scriptName" -Message "$csvData" -Id '1' -Level '4' 
+		
 	}
 
 }

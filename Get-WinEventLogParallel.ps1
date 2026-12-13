@@ -49,12 +49,25 @@ Function Get-WinEventLogParallel
 
 		# Number of CPU cores to use
         [Parameter(Mandatory=$false)]
-		[uint16]$ThrottleLimit = ( [System.Environment]::ProcessorCount -2 )
+		[uint16]$ThrottleLimit = ( [System.Environment]::ProcessorCount -2 ) ,
+		
+		# Return name of this invocation/function name only
+        [Parameter(Mandatory=$false)]
+		[switch]$ReturnInvocation = $false
 
     )
 
     Begin
+    {	
+	} # Begin
+    Process
     {
+	} # Process
+    End
+    {
+		
+		# Return function name, and exit
+		If($true -eq $ReturnInvocation){ RETURN "$($myInvocation.myCommand.name)" }
 
 		$error.clear()
 		
@@ -62,7 +75,8 @@ Function Get-WinEventLogParallel
 		
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script start ."
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Cpu cores: '$($throttleLimit)' ."
-
+		
+		
 		if( $ThrottleLimit -lt 1 )
 		{
 
@@ -70,47 +84,47 @@ Function Get-WinEventLogParallel
 			RETURN
 
 		}
+		
+		# Display raw data about win event log
+		@(
 
-	
-    }
-    Process
-    {
-	
-	@(
+			'System',
+			'Application',
+			'Security'
 
-		'System',
-		'Application',
-		'Security'
+		) | ForEach-Object -Process{
 
-	) | ForEach-Object -Process{
+				Get-WinEvent -ListLog $_ -EA SilentlyContinue | Foreach-Object -Process{
 
-			Get-WinEvent -ListLog $_ -EA SilentlyContinue | Foreach-Object -Process{
+					write-verbose "$($_.LogMode) $($_.MaximumSizeInBytes) $($_.recordCount) $($_.logname)"
 
-				write-verbose "$($_.LogMode) $($_.MaximumSizeInBytes) $($_.recordCount) $($_.logname)"
+				} # Foreach
+		
+		} # Foreach
+		
+		# Build event log queries
+		$query                        = @{}
 
-			} # Foreach
-	
-	} # Foreach
-	
-	# Build event log queries
-    $query                        = @{}
+		$query.systemerror            = @{ LogName = 'System' ; Level = '2'  ; StartTime = $start ; EndTime = $end }
+		$query.systemwarning          = @{ LogName = 'System' ; Level = '3'  ; StartTime = $start ; EndTime = $end }
+		$query.systeminformation      = @{ LogName = 'System' ; Level = '4'  ; StartTime = $start ; EndTime = $end }
 
-    $query.systemerror            = @{ LogName = 'System' ; Level = '2'  ; StartTime = $start ; EndTime = $end }
-    $query.systemwarning          = @{ LogName = 'System' ; Level = '3'  ; StartTime = $start ; EndTime = $end }
-    $query.systeminformation      = @{ LogName = 'System' ; Level = '4'  ; StartTime = $start ; EndTime = $end }
+		$query.applicationerror       = @{ LogName = 'Application' ; Level = '2'  ; StartTime = $start ; EndTime = $end }
+		$query.applicationwarning     = @{ LogName = 'Application' ; Level = '3'  ; StartTime = $start ; EndTime = $end }
+		$query.applicationinformation = @{ LogName = 'Application' ; Level = '4'  ; StartTime = $start ; EndTime = $end }
 
-    $query.applicationerror       = @{ LogName = 'Application' ; Level = '2'  ; StartTime = $start ; EndTime = $end }
-    $query.applicationwarning     = @{ LogName = 'Application' ; Level = '3'  ; StartTime = $start ; EndTime = $end }
-    $query.applicationinformation = @{ LogName = 'Application' ; Level = '4'  ; StartTime = $start ; EndTime = $end }
-
-    $query.security               = @{ LogName = 'Security' ; Level = '0' ; StartTime = $start ; EndTime = $end }
-
-			# Query win event log
+		$query.security               = @{ LogName = 'Security' ; Level = '0' ; ProviderName = 'Microsoft-Windows-Security-Auditing' ; StartTime = $start ; EndTime = $end }
+		
+		####################################################################################################################################
+		####################################################################################################################################
+		####################################################################################################################################
+		# Query Windows event log in asynchronus/parallel
+		####################################################################################################################################
+		####################################################################################################################################
+		####################################################################################################################################
+		
             $query.GetEnumerator() | ForEach-Object -Parallel{
 
-                $q = $_
-                [System.Collections.ArrayList]$r = @()
-				
 				# Do not load this function from $homeDir - TODO: Solve issue with $USING:Get-DateTimeFQDN not working inside parallel loop
 				Function Get-FQDN{ RETURN [string]"$([System.Net.Dns]::GetHostByName($env:COMPUTERNAME).hostname)";}
 				Function Get-DateTime{ RETURN [string]"$((Get-Date).ToString("o"))";}
@@ -119,21 +133,28 @@ Function Get-WinEventLogParallel
 				Try
                 {
 
-                   Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Query $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
-                   $r = Get-WinEvent -FilterHashtable $q.value -EA STOP
-
+					# Exclude this applications own events (if activated)
+					$q = $_
+					[System.Collections.ArrayList]$r = @()
+					
+					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Query $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
+					$r = Get-WinEvent -FilterHashtable $q.value -ErrorVariable EV -WarningVariable WV -EA STOP | Where-Object {$_.providerName -ne "$($myInvocation.myCommand.name)"}
+					
                 }
                 Catch [system.exception]
                 {
-
-                    Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found for query: $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
-
-                }
+					
+					# No event/s found.
+                   	$error.RemoveAt(0)
+					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found: $($q.value.logname) $($q.value.level) ."
+					
+                
+				}
                 Catch
                 {
-
-                    Write-Error $_
-
+					
+					Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Unknown terminating exception: $($q.value.logname) $($q.value.level) $_"
+					
                 }
                 Finally
                 {
@@ -206,63 +227,6 @@ Function Get-WinEventLogParallel
 
 						$r | Export-Clixml -Path $cliXMLFile -Encoding UTF8 -Force -Confirm:$false
 
-					    # Summary populate
-						[uint32]$eventCount = '0'
-						[uint32]$eventCount = $r.count
-
-						Switch($q.value){
-
-							{$_.LogName -eq 'System' -AND $_.level -eq '2'}
-							{
-
-								[uint32]$SystemErrorCount = $eventCount
-
-							}
-
-							{$_.LogName -eq 'System' -AND $_.level -eq '3'}
-							{
-
-								[uint32]$SystemWarningCount = $eventCount
-
-							}
-
-							{$_.LogName -eq 'System' -AND $_.level -eq '4'}
-							{
-
-								[uint32]$SystemInformationCount = $eventCount
-
-							}
-
-							{$_.LogName -eq 'Application' -AND $_.level -eq '2'}
-							{
-
-								[uint32]$ApplicationErrorCount = $eventCount
-
-							}
-
-							{$_.LogName -eq 'Application' -AND $_.level -eq '3'}
-							{
-
-								[uint32]$ApplicationWarningCount = $eventCount
-
-							}
-
-							{$_.LogName -eq 'Application' -AND $_.level -eq '4'}
-							{
-
-								[uint32]$ApplicationInformationCount = $eventCount
-
-							}
-
-							{$_.LogName -eq 'Security'}
-							{
-
-								[uint32]$SecurityCount = $eventCount
-
-							}
-
-						}
-
 						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s exported to $($cliXMLfile) ."
 						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s found ."
 
@@ -283,12 +247,15 @@ Function Get-WinEventLogParallel
                 }
 
             } -ThrottleLimit $ThrottleLimit # Foreach -parallel
-
-	}
-    End
-    {
-
-
+		
+		####################################################################################################################################
+		####################################################################################################################################
+		####################################################################################################################################
+		# END: Query Windows event log in asynchronus/parallel
+		####################################################################################################################################
+		####################################################################################################################################
+		####################################################################################################################################
+		
 		# Remove no events found exception, why is this a terminating exception?
 		# Non critical for this project, remove from $error variable
 		For($i=$error.count ; $i -gt 0 ; $i--){
@@ -301,13 +268,11 @@ Function Get-WinEventLogParallel
 
 			 }
 
-		}
+		} # For
 
-
-		# Quit script
-
-		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Script executed in $($sw1.elapsedMilliseconds) [ms] with $($error.count) error/s ."
+		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Executed in $($sw1.elapsedMilliseconds) [milliseconds] with '$($error.count)' error/s ."
+		Write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Finished with '$($WV.count)' warning/s ."
         $sw1.stop()
 		
-	}
-}
+	} # End 
+} # Function

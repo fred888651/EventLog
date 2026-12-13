@@ -1,0 +1,1 @@
+Function Get-FQDN{ RETURN [System.net.dns]::GetHostByName($env:COMPUTERNAME).hostname }

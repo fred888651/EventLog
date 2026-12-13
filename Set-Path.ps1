@@ -4,7 +4,7 @@
 
         $path = @{
 
-            'homeDir'    = @{ FolderFullName = "FileSystem::$env:SYSTEMDRIVE\SCRIPTS\Get-WinEventLogParallel" }
+            'homeDir'    = @{ FolderFullName = "FileSystem::$env:SYSTEMDRIVE\SCRIPTS\$scriptName" }
 
         }
         
@@ -17,7 +17,7 @@
 		    'zipDir'     = @{ FolderFullName = Join-Path $path.homeDir.folderfullname "Archive" }
 		    'SummaryDir' = @{ FolderFullName = Join-Path $path.homeDir.folderfullname "Summary" }
 		    'SecDir'     = @{ FolderFullName = Join-Path $path.homeDir.folderfullname "SecurityRisk" }
-            'Testolle'   = @{ FolderFullName = Join-Path $path.homeDir.folderfullname "Testolle" }
+            'BackupDir'   = @{ FolderFullName = Join-Path $path.homeDir.folderfullname "Backup" }
 
         }
 

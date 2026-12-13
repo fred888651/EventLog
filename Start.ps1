@@ -12,11 +12,25 @@ Set-ExecutionPolicy -ExecutionPolicy Bypass -Force -Confirm:$false
 	# short filename
 	$start3 = $start.tostring("yyyy-MM-dd")
 
+
+#############################################################################################################
+#############################################################################################################
+#############################################################################################################
+
 $homeDir = "FileSystem::$env:SYSTEMDRIVE\SCRIPTS\Get-WinEventLogParallel"
 
 Set-Location $homeDir
 . .\Get-DateTimeFQDN.ps1
 . .\Set-Path.ps1
+. .\Get-WinEventLogParallel.ps1
+
+$scriptName = Get-WinEventLogParallel -ReturnInvocation:$true
+
+#############################################################################################################
+#############################################################################################################
+#############################################################################################################
+
+
 
 # Create folder, if not exist
 		
@@ -30,7 +44,7 @@ Set-Location $homeDir
 		$zipDir     = $path.ZipDir.FolderFullName
 		$SummaryDir = $path.SummaryDir.FolderFullName 
 		$SecDir 	= $path.SecDir.FolderFullName 
-		$TESTOLLE 	= $path.TESTOLLE.FolderFullName 
+		$BackupDir 	= $path.BackupDir.FolderFullName 
 		
 			@(
 				
@@ -41,7 +55,7 @@ Set-Location $homeDir
 				$zipDir,
 				$SummaryDir,
 				$SecDir,
-				$TESTOLLE
+				$BackupDir
 			
 			) | foreach-object -process{
 
@@ -69,8 +83,8 @@ Set-Location $homeDir
 		$logDirTranscript = $logDir.replace("FileSystem::","")
 		Start-Transcript -OutputDirectory $logDirTranscript
 		
-		Function Get-FQDN{ RETURN [System.net.dns]::GetHostByName($env:COMPUTERNAME).hostname }
-		Function Get-IP{ RETURN [System.net.dns]::GetHostByName($env:COMPUTERNAME).addressList.ipAddressToString | ConvertTo-Json }
+		. .\Get-FQDN.ps1 
+		. .\Get-IP.ps1
 		
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Running as user '$($env:USERNAME)' FQDN: $($(Get-FQDN)) IP: $($(Get-IP))"
 		
@@ -156,11 +170,41 @@ Set-Location $homeDir
 . .\Test-EntraJoined.ps1 
 . .\Test-IntuneEnrolled.ps1 
 . .\Test-WorkplaceJoined.ps1 
+. .\Write-EventLogMessage.ps1 
 
 Test-OnPremDomainJoined 
 Test-EntraJoined
 Test-WorkplaceJoined 
 Test-IntuneEnrolled 
+
+
+##########################################################################
+##########################################################################
+##########################################################################
+# Backup CSV + delete old zipped CSV 
+##########################################################################
+##########################################################################
+##########################################################################
+
+# How many days to keep datafiles "artefacts"
+[uint16]$days            = 3
+
+[uint16]$RetentionFactor = 4
+
+# how many days to keep compressed/archived files
+[uint16]$daysC           = ($RetentionFactor * $days) 
+
+
+#
+#$filter = "*.CSV"
+#Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Backup files $files older than $days [days] ."
+#$destinationPath = join-path $BackupDir "BackupCSV-$($start2).zip"
+#get-childitem -path $CsvDir -filter $filter | where-object {$_.creationTime -le (get-date).addDays(-$days) } | Compress-Archive -DestinationPath $destinationPath -CompressionLevel Optimal -Force -confirm:$false
+
+#
+#$filter = "*.zip"
+#Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed files $files older than $days [daysC] ."
+#get-childitem -path $BackupDir -filter $filter | where-object {$_.creationTime -le (get-date).addDays(-$daysC) } | Remove-Item -force -confirm:$false
 
 
 ##########################################################################
@@ -176,7 +220,6 @@ Test-IntuneEnrolled
 
 [string]$CsvDelimiter = ','
 
-. .\Get-WinEventLogParallel.ps1
 Get-WinEventLogParallel -verbose -debug
 
 ##########################################################################
@@ -186,7 +229,6 @@ Get-WinEventLogParallel -verbose -debug
 ##########################################################################
 ##########################################################################
 ##########################################################################
-
 
 
 

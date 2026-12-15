@@ -149,8 +149,13 @@ Function Get-WinEventLogParallel
                 {
 					
 					# No event/s found.
-                   	$error.RemoveAt(0)
-					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found: $($q.value.logname) $($q.value.level) ."
+					if( $_.FullyQualifiedErrorId -like "NoMatchingEventsFound*" )
+					{
+						
+						$error.RemoveAt(0)
+						Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found: $($q.value.logname) $($q.value.level) ."
+						
+					}
 					
                 
 				}
@@ -281,8 +286,8 @@ Function Get-WinEventLogParallel
 		# Remove no events found exception, why is this a terminating exception?
 		# Non critical for this project, remove from $error variable
 		For($i=$error.count - 1 ; $i -ge 0 ; $i--){
-
-			 if( $Error[$i].Exception.Message -like "*No events were found that match the specified selection criteria*" )
+		
+			 if( $Error[$i].FullyQualifiedErrorId -like "NoMatchingEventsFound*" )
 			 {
 
 				 $error.removeAt($i)
@@ -292,8 +297,15 @@ Function Get-WinEventLogParallel
 		} # For
 
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Executed in $($sw1.elapsedMilliseconds) [milliseconds] with '$($error.count)' error/s ."
-		Write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Finished with '$($WV.count)' warning/s ."
-        $sw1.stop()
+		
+		if($WV.count -ge 1){
+			
+			Write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Finished with '$($WV.count)' warning/s :"
+			$WV | convertTo-JSON | foreach-object -process{ write-debug $_ }
+		
+		}
+        
+		$sw1.stop()
 		
 	} # End 
 } # Function

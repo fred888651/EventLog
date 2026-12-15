@@ -4,6 +4,8 @@ Set-Location $homeDir
 . .\Set-WindowTitle.ps1
 "$($myInvocation.myCommand)" | Set-WindowTitle
 
+[System.Collections.ArrayList]$WV = @() 
+
 # Generate 2 CSV files, every midnight + every run (15 minutes)
 
 		# Generate CSV every run (every 15 miutes)
@@ -213,72 +215,72 @@ if(Test-IsMidnight)
 $DestinationPath = Join-Path $zipDir "$($start2).zip"
 $filter = "*.cliXML"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress $filter files older than $($days) [days] ."
-Get-ChildItem $dataDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false 
+Get-ChildItem $dataDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false -WarningVariable WV 
 $DestinationPath  = ""
 
 #
 $filter = "*.cliXML"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Remove compressed $filter files older than $($days) [days] ."
-Get-ChildItem $dataDir -file -filter $filter | where-object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+Get-ChildItem $dataDir -file -filter $filter -WarningVariable WV | where-object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false -WarningVariable WV
 
 #  
 $filter = "*.zip"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Remove compressed $filter files older than $($daysC) [days] ."
-Get-ChildItem $zipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false  
+Get-ChildItem $zipDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false -WarningVariable WV 
 
 # 
 $filter = "*.txt"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
-Get-ChildItem $logDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
+Get-ChildItem $logDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false -WarningVariable WV 
 
 #
 $DestinationPath = Join-Path $zipDir "Error_$($start2).zip"
 $filter = "Error*.cliXML"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress $filter files older than $($days) [days] ."
-Get-ChildItem $dataDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false 
+Get-ChildItem $dataDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false -WarningVariable WV 
 $DestinationPath  = ""
 
 #
 $filter = "Error*.zip"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Remove compressed $filter files older than $($daysC) [days] ."
-Get-ChildItem $zipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false  
+Get-ChildItem $zipDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false -WarningVariable WV 
 
 # 
 $filter = "Error*.cliXML"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
-Get-ChildItem $zipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
+Get-ChildItem $zipDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false -WarningVariable WV 
 
 # 
 $filter = "Summary*.json"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress $filter files older than $($days) [days] ."
 $DestinationPath = Join-Path $zipDir "Summary_$($start2).zip"
-Get-ChildItem $dataDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false 
+Get-ChildItem $dataDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false -WarningVariable WV 
 $DestinationPath  = ""
 
 #
 $filter = "Summary*.json"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed $filter files older than $($days) [days] ."
-Get-ChildItem $summaryDir -file -filter 'summary*.json' | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+Get-ChildItem $summaryDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false -WarningVariable WV
 
 #
 $filter = "Summary*.zip"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed $filter files older than $($daysC) [days] ."
-Get-ChildItem $ZipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+Get-ChildItem $ZipDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false -WarningVariable WV 
 
 # 
 $filter = "*.SVG"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
-Get-ChildItem $graphDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false 
+Get-ChildItem $graphDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false -WarningVariable WV
 
 # 
 $filter = "security*.txt"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($daysC) [days] ."
-Get-ChildItem $secDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+Get-ChildItem $secDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false -WarningVariable WV 
 
 #
 $filter = "security*.json"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($daysC) [days] ."
-Get-ChildItem $secDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
+Get-ChildItem $secDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false -WarningVariable WV
 
 } # if( Test-IsMidnight )
 
@@ -296,5 +298,13 @@ if($Error.count -ge 1){
 }	
 
 Write-Verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand) Script executed in $($sw0.elapsedMilliseconds) [ms] with $($error.count) error/s ."
+
+if($WV.count -ge 1){
+			
+			Write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Finished with '$($WV.count)' warning/s :"
+			$WV | convertTo-JSON | foreach-object -process{ write-debug $_ }
+		
+		}
+
 $sw0.stop()
 stop-transcript 

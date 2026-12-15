@@ -1,5 +1,8 @@
+Set-Location $homeDir 
+. .\Get-FQDN.ps1 
+
 Function Init-SummaryObject{
-			
+		
 			[CmdletBinding()]
 			PARAM()
 			
@@ -8,7 +11,7 @@ Function Init-SummaryObject{
 			[System.Collections.Hashtable]$Summary = @{
 
 				'DateTime' = $start2
-				'FQDN' = $fqdn
+				'FQDN' = Get-FQDN
 
 				'System' = @{
 

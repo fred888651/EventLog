@@ -1,4 +1,6 @@
 Set-ExecutionPolicy -ExecutionPolicy Bypass -Force -Confirm:$false
+# TESTOLLE
+Set-StrictMode -Version 3
 
 	# Event log query
 	[uint32]$sec    = 15*60

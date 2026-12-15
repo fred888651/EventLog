@@ -122,7 +122,8 @@ Function Get-WinEventLogParallel
 		####################################################################################################################################
 		####################################################################################################################################
 		####################################################################################################################################
-		
+			
+			
             $query.GetEnumerator() | ForEach-Object -Parallel{
 
 				# Do not load this function from $homeDir - TODO: Solve issue with $USING:Get-DateTimeFQDN not working inside parallel loop
@@ -138,7 +139,7 @@ Function Get-WinEventLogParallel
 					[System.Collections.ArrayList]$r = @()
 					
 					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Query $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
-					$r = Get-WinEvent -FilterHashtable $q.value -ErrorVariable EV -WarningVariable WV -EA STOP | Where-Object {$_.providerName -ne "$($myInvocation.myCommand.name)"}
+					$r = Get-WinEvent -FilterHashtable $q.value -WarningVariable WV -EA STOP | Where-Object {$_.providerName -ne "$($myInvocation.myCommand.name)"}
 					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($r.count)' event/s found: $($q.value.logname) $($q.value.level) ."
 					
                 }

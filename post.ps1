@@ -19,13 +19,14 @@ Set-Location $homeDir
 		[string]$CsvFullName = Join-Path $CsvDir "welp15m.csv"
 		Write-CSVdata -Seconds (15*60) -csvFileName $CsvFullName -Delimiter $CSVDelimiter
 
-		Set-Location $homeDir
+		
 		. .\Test-IsMidnight.ps1
 		# . .\Test-IsEndOfWorkday.ps1
 		# . .\Test-IsStartOfWorkday.ps1
 		# . .\Test-IsLunch.ps1
 		# . .\Test-IsWeekend.ps1
 
+		
 		# Read last 24 hours cliXML files, write append count for all event types to CSV
 
 		if( Test-IsMidnight )
@@ -73,13 +74,23 @@ Set-Location $homeDir
 		
 		
 		# Top event id, count, providername --> CSV
-		if( Test-IsMidnight -AND $CsvHasEnoughData )
+		
+		if( $CsvHasEnoughData )
 		{
 
 			Set-Location $homeDir
 			. .\Get-Top.ps1
-
-			Get-Top -InputFolderFullName $dataDir -Seconds (24*60*60) -CsvDelimiter $CSVDelimiter -Filter '*.cliXML'
+			
+			# 15 minutes
+			Get-Top -InputFolderFullName $dataDir -Seconds (15*60) -Delimiter $CSVDelimiter
+		
+		}
+		
+		
+		if( Test-IsMidnight -AND $CsvHasEnoughData )
+		{
+			# 24 hours
+			Get-Top -InputFolderFullName $dataDir -Seconds (24*60*60) -Delimiter $CSVDelimiter
 
 		}
 

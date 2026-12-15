@@ -9,23 +9,28 @@ Function Get-Top{
         [Parameter(Mandatory=$false)]
         [string]$InputFolderFullName = $dataDir ,
         
-        # Hours back in time
-        [Parameter(Mandatory=$false)]
-        [uint32]$Seconds = (24*60*60) ,
-
         # File type
         [Parameter(Mandatory=$false)]
+		[ValidateSet('*.cliXML')]
         [string]$Filter = '*.cliXML' ,
 
-        # Full path to output CSV file 
+		# 15 min or 24 hours
+        [Parameter(Mandatory=$false)]
+		[ValidateSet('900','86400')]
+        [uint32]$Seconds = '900' ,
+
+        # Full path to output CSV file (append)
 		[Parameter(Mandatory=$false)]
 		[string]$csvFileName = "$($CsvDir)\Top_$($Seconds).CSV" ,
 
         # CSV delimiter
         [Parameter(Mandatory=$false)]
-        [string]$CsvDelimiter = ","
+		[ValidateSet( ',' , ';' )]
+        [string]$Delimiter = ","
     
     )
+
+
 
 
 Function Get-TopID{
@@ -39,14 +44,14 @@ Function Get-TopID{
 		
 	)
     
-	if($r.count -eq 0){ 
+	if($rr.count -eq 0){ 
 	
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found in '$($type)' ."
 		RETURN "NULL" 
 	
 	}
 
-    RETURN [string]($r | Group-Object -Property Id | Sort-Object count -Descending | Select-Object -First $first).Name
+    RETURN [string]($rr | Group-Object -Property Id | Sort-Object count -Descending | Select-Object -First $first).Name
 
 }
 
@@ -61,14 +66,14 @@ Function Get-TopCount{
 		
 	)
 	
-    if($r.count -eq 0){ 
+    if($rr.count -eq 0){ 
 	
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found in '$($type)' ."
 		RETURN "NULL" 
 	
 	}
 
-    RETURN [string]($r | Group-Object -Property Id | Sort-Object count -Descending | Select-Object -First $first).Count
+    RETURN [string]($rr | Group-Object -Property Id | Sort-Object count -Descending | Select-Object -First $first).Count
 
 }
 
@@ -86,7 +91,7 @@ Function Get-TopProviderName{
 
 	)
 
-if($r.count -eq 0){ 
+if($rr.count -eq 0){ 
 	
 		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No event/s found in '$($type)' ."
 		RETURN "NULL" 
@@ -94,7 +99,7 @@ if($r.count -eq 0){
 	}
 
 
-RETURN [string]($r | Where-Object{ $_.id -eq $id } | Group-Object -Property ProviderName | select-object -first $first).Name
+RETURN [string]($rr | Where-Object{ $_.id -eq $id } | Group-Object -Property ProviderName | select-object -first $first).Name
 
 }
 
@@ -115,7 +120,7 @@ Function Set-Top{
             {$_ -eq 'SystemError'}
             {
             
-                $summary.Top.System.Error.Count = (Get-TopCount)
+                $summary.System.Error.Top.Count = (Get-TopCount)
                 
                 $id = (Get-TopId)
                 $summary.System.Error.Top.Id = $id 
@@ -186,8 +191,8 @@ Function Set-Top{
         $type = $_
 
         #Workaround: 'Cannot overwrite variable r because the variable has been optimized.'
-        @( 'r' ) | ForEach-Object -Process{ Clear-Variable $_ -EA SilentlyContinue ; Remove-Variable $_ -EA SilentlyContinue } 
-        New-Variable -name r -Value ( [System.Collections.Arraylist]::new() ) 
+        New-Variable -Name 'rr' -Value ([System.Collections.ArrayList]::new()) -Force
+		
 
         Get-ChildItem $InputFolderFullName -File -Filter $filter -EA STOP | Select-Object FullName,Name,Length,CreationTime | Where-Object{
     
@@ -199,9 +204,9 @@ Function Set-Top{
             
             Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type): $($($_ | Select-Object length,creationTime,Fullname | ConvertTo-Json))"
             
-                $r += import-cliXML -Path $_.fullname -EA STOP
+                $rr += Import-cliXML -Path $_.fullname -EA STOP
             
-            Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type): $($r.count) event/s stored ." 
+            Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($type): $($rr.count) event/s stored ." 
             
         }# Foreach 
 
@@ -212,15 +217,13 @@ Function Set-Top{
     
     }
 
-    Set-Top -Type $type -verbose 
+    Set-Top -Type $type
     
 }# Foreach 
 
 Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($($($summary | ConvertTo-Json)))"
 
-@( 'r' ) | ForEach-Object -Process{ Clear-Variable $_ -EA SilentlyContinue ; Remove-Variable $_ -EA SilentlyContinue } 
-
-[string]$d = $CsvDelimiter
+[string]$d = $Delimiter
 
 if( !(Test-Path $csvFileName -PathType Leaf) )
 {
@@ -305,6 +308,22 @@ Catch{
     
     Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Failed to add data: $($CsvData) --> $($CsvFileName) ."
     Write-Error $_
+
+}
+
+If($rr.count -gt 0){
+
+	Try{	
+
+		$rr.Clear()
+		$rr.TrimToSize()
+
+	}
+	Catch{
+		
+		Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) collection could not be cleared/trimmer $_"
+		
+	}
 
 }
 

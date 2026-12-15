@@ -15,7 +15,8 @@
 		[string]$csvFileName ,
 
 		[Parameter(Mandatory=$false)]
-		[string]$Delimiter = $CSVDelimiter
+		[ValidateSet(',',';')]
+		[string]$Delimiter = ','
 
 	)
 

@@ -11,7 +11,6 @@ Set-Location $homeDir
 $inFile = Join-Path $csvDir "welp15m.csv"
 $outFile = Join-Path $csvDir "Median.csv"
 
-$CsvDelimiter = ','
 [uint32]$Seconds = 7*24*60*60
 
 Try{

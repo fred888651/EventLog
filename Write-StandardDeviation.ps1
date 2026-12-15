@@ -10,7 +10,7 @@ Set-Location $homeDir
 $inFile = Join-Path $csvDir "welp15m.csv"
 $outFile = Join-Path $csvDir "StandardDeviation.csv"
 
-$CsvDelimiter = ','
+# Base for calc of std dev
 [uint32]$Seconds = 3*24*60*60 # 3 days
 
 Try{

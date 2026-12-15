@@ -139,6 +139,7 @@ Function Get-WinEventLogParallel
 					
 					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Query $($q.value.logname) $($q.value.level) $($q.value.starttime) $($q.value.endtime) ."
 					$r = Get-WinEvent -FilterHashtable $q.value -ErrorVariable EV -WarningVariable WV -EA STOP | Where-Object {$_.providerName -ne "$($myInvocation.myCommand.name)"}
+					Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($r.count)' event/s found: $($q.value.logname) $($q.value.level) ."
 					
                 }
                 Catch [system.exception]
@@ -222,31 +223,49 @@ Function Get-WinEventLogParallel
 
                    Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Output filename: '$($cliXMLFile)' ."
 
-
                    if( !($null -eq $r) ){
-
-						$r | Export-Clixml -Path $cliXMLFile -Encoding UTF8 -Force -Confirm:$false
-
-						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s exported to $($cliXMLfile) ."
-						write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($r.count) event/s found ."
-
-						# Clean up
-						$r = @()
-
+						
+						Try{
+						
+							$r | Export-Clixml -Path $cliXMLFile -Encoding UTF8 -Force -Confirm:$false -EA STOP -WarningVariable WV
+							write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($r.count)' event/s exported to $($cliXMLfile) ."
+						
+						}
+						Catch{
+							
+							write-error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($r.count)' event/s failed to exported $($cliXMLfile) ."
+							write-error $_
+							
+							Write-debug "Events:"
+							$r | Convertto-Json | Foreach-Object -process{ write-debug $_ } 
+						
+						}
+						
                    }
                    else
                    {
 
-                        $null | Export-Clixml -Path $cliXMLFile -Encoding UTF8 -Force -Confirm:$false
-                        write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) 0 event/s exported to $($cliXMLfile) ."
-
-                   }
-
-                   $q = $null
-
-                }
-
-            } -ThrottleLimit $ThrottleLimit # Foreach -parallel
+						Try{
+                        
+							$null | Export-Clixml -Path $cliXMLFile -Encoding UTF8 -Force -Confirm:$false -EA STOP -WarningVariable WV
+							write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) 0 event/s exported to $($cliXMLfile) ."
+							
+						}
+						Catch{
+							
+							write-error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) 0 event/s failed to export to $($cliXMLfile) ."
+							write-error $_ 
+							
+						}
+						Finally{
+						
+							$r = @() 	
+							$q = $null
+						
+						}
+					}
+				}
+			} -ThrottleLimit $ThrottleLimit # Foreach -parallel
 		
 		####################################################################################################################################
 		####################################################################################################################################

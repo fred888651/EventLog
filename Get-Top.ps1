@@ -193,7 +193,6 @@ Function Set-Top{
         #Workaround: 'Cannot overwrite variable r because the variable has been optimized.'
         New-Variable -Name 'rr' -Value ([System.Collections.ArrayList]::new()) -Force
 		
-
         Get-ChildItem $InputFolderFullName -File -Filter $filter -EA STOP | Select-Object FullName,Name,Length,CreationTime | Where-Object{
     
             $_.name -MATCH $type -AND 
@@ -216,9 +215,13 @@ Function Set-Top{
         Write-Error $_
     
     }
+	Finally{
 
-    Set-Top -Type $type
+		Set-Top -Type $type
+		If($null -ne $rr){ $rr.Clear() }
     
+	}
+
 }# Foreach 
 
 Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) $($($($summary | ConvertTo-Json)))"
@@ -311,21 +314,6 @@ Catch{
 
 }
 
-If($rr.count -gt 0){
-
-	Try{	
-
-		$rr.Clear()
-		$rr.TrimToSize()
-
-	}
-	Catch{
-		
-		Write-Error "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) collection could not be cleared/trimmer $_"
-		
-	}
-
-}
 
 $CsvHeader   = ""
 $CsvData     = ""

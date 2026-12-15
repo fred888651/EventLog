@@ -87,8 +87,9 @@ $scriptName = Get-WinEventLogParallel -ReturnInvocation:$true
 		
 		. .\Get-FQDN.ps1 
 		. .\Get-IP.ps1
+		$fqdn = Get-FQDN
 		
-		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Running as user '$($env:USERNAME)' FQDN: $($(Get-FQDN)) IP: $($(Get-IP))"
+		Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Running as user '$($env:USERNAME)' FQDN: $fqdn IP: $($(Get-IP))"
 		
 		& quser.exe | ConvertTo-Json | Write-Verbose 
 		

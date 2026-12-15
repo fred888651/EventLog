@@ -11,7 +11,7 @@ function Export-ErrorcliXML {
         [Object]$InputObject,
 
         [Parameter(Mandatory=$false)]
-        [string]$OutFileFullName = (Join-Path $LogDir "Error_$($start2)_$($fqdn).cliXML")
+        [string]$OutFileFullName = (Join-Path $LogDir "Error_$($start2)_$([System.Net.Dns]::GetHostByName($env:COMPUTERNAME).HostName).cliXML")
     )
 
     begin {

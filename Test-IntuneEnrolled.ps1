@@ -10,7 +10,11 @@
             
             $props = Get-ItemProperty -Path $key.PSPath -ErrorAction SilentlyContinue
 
-            if ($props.ProviderID -eq 'MS DM Server') {
+            if (
+                $null -ne $props -and
+                $null -ne $props.PSObject.Properties['ProviderID'] -and
+                $props.ProviderID -eq 'MS DM Server'
+            ) {
                 
                 Write-Verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Machine is Intune enrolled ."
                 RETURN $true

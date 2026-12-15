@@ -10,6 +10,12 @@
 # Graph
 # Generate pie chart graph for all 7 event types, SVG format
 
+# Historical event-count charts
+# Dot-source New-EventSummarySvg.ps1, then pass one or more snapshots in the
+# nested hashtable format used by Write-SummaryFile.ps1. Multiple snapshots
+# create historical lines; one snapshot shows the current counts as points.
+# New-EventSummarySvg -InputData @($snapshot1, $snapshot2) -SvgPath .\Graph\events.svg
+
 # CSV
 # Write CSV file, with simple event count for for all 7 event types 
 # One CSV file every 15 minutes 

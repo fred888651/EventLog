@@ -114,6 +114,8 @@ Function Get-WinEventLogParallel
 		$query.applicationinformation = @{ LogName = 'Application' ; Level = '4'  ; StartTime = $start ; EndTime = $end }
 
 		$query.security               = @{ LogName = 'Security' ; Level = '0' ; ProviderName = 'Microsoft-Windows-Security-Auditing' ; StartTime = $start ; EndTime = $end }
+
+		$WV = @()
 		
 		####################################################################################################################################
 		####################################################################################################################################
@@ -266,7 +268,7 @@ Function Get-WinEventLogParallel
 						}
 					}
 				}
-			} -ThrottleLimit $ThrottleLimit # Foreach -parallel
+			} -ThrottleLimit $ThrottleLimit -WarningVariable WV # Foreach -parallel
 		
 		####################################################################################################################################
 		####################################################################################################################################
@@ -278,13 +280,12 @@ Function Get-WinEventLogParallel
 		
 		# Remove no events found exception, why is this a terminating exception?
 		# Non critical for this project, remove from $error variable
-		For($i=$error.count ; $i -gt 0 ; $i--){
+		For($i=$error.count - 1 ; $i -ge 0 ; $i--){
 
 			 if( $Error[$i].Exception.Message -like "*No events were found that match the specified selection criteria*" )
 			 {
 
 				 $error.removeAt($i)
-				 $i++
 
 			 }
 

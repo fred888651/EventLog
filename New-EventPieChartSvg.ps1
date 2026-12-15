@@ -91,7 +91,7 @@ function New-EventPieChartSvg {
     $total = ($eventData | Measure-Object Value -Sum).Sum
 
 	[uint32]$Width = [MATH]::Round(( 1.6 * $Height ),0) -as [uint32]
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Width x Height: $($width) x $($heigth) [pixels] ."
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Width x Height: $($width) x $($height) [pixels] ."
 
     $centerX = 250
     $centerY = 300

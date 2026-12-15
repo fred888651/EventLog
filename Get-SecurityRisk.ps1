@@ -327,9 +327,11 @@ PARAM(
 	# 23614/157.0006033 == 150,407065346608 == about 150 events/sec on old xeon cpu
 	$swS = [System.Diagnostics.Stopwatch]::StartNew()
 	
-	$filtered = $eData | Select-Object TimeCreated,Id,RecordID,ProviderName,Message | Where-Object{ $_.id -match $regEx }
-				
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eDataTop.count)' events filtered in '$($sws.Elapsed.Milliseconds)' [milliseconds] ."
+	$filtered = @(
+		$eData | Select-Object TimeCreated,Id,RecordID,ProviderName,Message | Where-Object{ $_.id -match $regEx }
+	)
+
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($filtered.Count)' events filtered in '$($swS.Elapsed.Milliseconds)' [milliseconds] ."
 	$swS.stop() 
 	
 	$filtered | convertto-json | foreach-object -process{  
@@ -339,7 +341,7 @@ PARAM(
 	
 	}	
 	
-	if($filtered.count -eq 0){ 
+	if($filtered.Count -eq 0){
 
 		write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) No events. Will write empty file." 
 
@@ -347,7 +349,7 @@ PARAM(
 	
 	$filtered | Out-File $SecurityHighRiskFullName -Encoding utf8 -Force -confirm:$false
 	
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Wrote '$($filtered.count)' event/s to $SecurityHighRiskFullName ."
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Wrote '$($filtered.Count)' event/s to $SecurityHighRiskFullName ."
 	
 	###
 	
@@ -356,12 +358,19 @@ PARAM(
 	
 	$swS = [System.Diagnostics.Stopwatch]::StartNew()
 	
-	$eDataTop = $filtered | Select-Object TimeCreated,Id,RecordID,ProviderName,Message | Group-Object -Property Id | Sort-Object Count -Descending | Select-Object -First $first | Select-Object @{ name='Id' ; expression={ $_.name } } | ConvertTo-Json 
+	$eDataTop = @(
+		$filtered |
+			Select-Object TimeCreated,Id,RecordID,ProviderName,Message |
+			Group-Object -Property Id |
+			Sort-Object Count -Descending |
+			Select-Object -First $first |
+			Select-Object @{ Name = 'Id'; Expression = { $_.Name } }, Count
+	)
 				
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($filtered.count)' events grouped in '$($sws.Elapsed.Milliseconds)' [milliseconds] ."
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eDataTop.Count)' event IDs grouped in '$($swS.Elapsed.Milliseconds)' [milliseconds] ."
 	$swS.stop() 
 	
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eDataTop.count)' events filtered in '$($sws.Elapsed.Milliseconds)' [milliseconds] ."
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eDataTop.Count)' top event IDs selected ."
 	
 	$eDataTop | foreach-object -process{  
 		
@@ -369,9 +378,9 @@ PARAM(
 	
 	}
 	
-	$eDataTop | Out-File $SecurityHighRiskTopFullName -Encoding utf8 -Force -confirm:$false
+	ConvertTo-Json -InputObject $eDataTop | Out-File $SecurityHighRiskTopFullName -Encoding utf8 -Force -confirm:$false
 	
-	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Wrote to '$($eDataTop.count)' event/s $SecurityHighRiskTopFullName ."
+	write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Wrote '$($eDataTop.Count)' top event IDs to $SecurityHighRiskTopFullName ."
 	
 	
 	# CSV 
@@ -412,7 +421,7 @@ PARAM(
 		
 		$CSVData += "$Start2"
 		$CSVData += "$($d)"
-		$CSVData += $filtered.count
+		$CSVData += $filtered.Count
 		
 		[string]$CSVData = "$CSVData".replace(' ','')
 		
@@ -435,22 +444,9 @@ PARAM(
 
 		}
 	
+	$Summary.Security.HighRiskCount = [uint32]$filtered.Count
 }
 
 Write-SecurityRisk
-
-# Populate summary 
-if( ($null -eq $filtered.count) -OR ($filtered.count -eq '') -OR ($filtered.count -like " *") )
-{
-
-$Summary.Security.HighRiskCount = [uint32]'0'
-	
-}
-else
-{
-	
-$Summary.Security.HighRiskCount = $filtered.count
-	
-}
 
 }

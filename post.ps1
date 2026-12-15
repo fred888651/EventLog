@@ -127,6 +127,7 @@ Set-Location $homeDir
 		. .\Get-SummaryGraphSVG.ps1 
 		
 		@{
+			'DateTime' = $Summary.DateTime
 			
 			'System'=@{
 				
@@ -230,11 +231,22 @@ $filter = "*.txt"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
 Get-ChildItem $logDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
 
+#
+$DestinationPath = Join-Path $zipDir "Error_$($start2).zip"
+$filter = "Error*.cliXML"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Compress $filter files older than $($days) [days] ."
+Get-ChildItem $dataDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false 
+$DestinationPath  = ""
+
+#
+$filter = "Error*.zip"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Remove compressed $filter files older than $($daysC) [days] ."
+Get-ChildItem $zipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -confirm:$false  
 
 # 
 $filter = "Error*.cliXML"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
-Get-ChildItem $logDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
+Get-ChildItem $zipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -confirm:$false 
 
 # 
 $filter = "Summary*.json"
@@ -252,7 +264,6 @@ Get-ChildItem $summaryDir -file -filter 'summary*.json' | Where-Object{$_.Creati
 $filter = "Summary*.zip"
 Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete compressed $filter files older than $($daysC) [days] ."
 Get-ChildItem $ZipDir -file -filter $filter | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false 
-
 
 # 
 $filter = "*.SVG"

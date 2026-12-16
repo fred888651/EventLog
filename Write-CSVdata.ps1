@@ -93,6 +93,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 						}
 						
 						$Summary.System.Error.Count = $Value
+						$eObj.SystemError = $Value
 						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 					
 					}
@@ -108,6 +109,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 						}
 						
 						$Summary.Application.Error.Count = $Value
+						$eObj.ApplicationError = $Value
 						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 					
 					}
@@ -123,6 +125,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 						}
 						
 						$Summary.System.Warning.Count = $Value
+						$eObj.SystemWarning = $Value
 						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
@@ -137,6 +140,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 						}
 						
 						$Summary.Application.Warning.Count = $Value
+						$eObj.ApplicationWarning = $Value
 						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
@@ -152,6 +156,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 						}
 						
 						$Summary.System.Information.Count = $Value
+						$eObj.SystemInformation = $Value
 						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
@@ -167,6 +172,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 						}
 						
 						$Summary.Application.Information.Count = $Value
+						$eObj.ApplicationInformation = $Value
 						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}
@@ -182,6 +188,7 @@ if( !(Test-Path $csvFileName -PathType Leaf) )
 						}
 						
 						$Summary.Security.Count = $Value
+						$eObj.Security = $Value
 						Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($eType)' == '$($value)' ."
 						
 					}

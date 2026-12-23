@@ -42,6 +42,7 @@ Set-Location $homeDir
 
 		}
 
+		
 		##############################################################################################################
 		##############################################################################################################
 		##############################################################################################################
@@ -75,6 +76,31 @@ Set-Location $homeDir
 		}
 		
 		
+		##############################################################################################################
+		##############################################################################################################
+		##############################################################################################################
+		# Backup CSV
+		##############################################################################################################
+		##############################################################################################################
+		##############################################################################################################
+		
+		if($BackupCSV -AND Test-IsMidnight -AND $CsvHasEnoughData){
+		
+			$DestinationPath = Join-Path $BackupDir "_Backup-CSV-$($start2).zip"
+			$filter = "*.CSV"
+			Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Backup $filter files to $($destinationPath) ."
+			Get-ChildItem $CsvDir -file -filter $filter -WarningVariable WV | Compress-Archive -DestinationPath $DestinationPath -CompressionLevel Optimal -Force -confirm:$false -WarningVariable WV 
+			$DestinationPath  = ""
+			
+			$filter = "*.ZIP"
+			Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files from '$($backupdir)' older than '$($daysB)' [days] ."
+			Get-ChildItem $BackupDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -lt (get-date).AddDays(-$daysB) } | Remove-Item -Force -confirm:$false -WarningVariable WV
+			$filter = ""
+			
+		}
+		
+		
+		
 		# Top event id, count, providername --> CSV
 		
 		if( $CsvHasEnoughData )
@@ -97,64 +123,24 @@ Set-Location $homeDir
 		}
 
 		
-		# Graph every run (15 minutes)
-		
-		if($CsvHasEnoughData)
-		{
-		
-			set-location $homeDir
-			. .\New-EventPieChartSvg.ps1
-
-			$CsvFileName = join-path $CsvDir "welp15m.CSV"
-			$SvgPath     = join-path $graphDir "$($start2).SVG"
-				
-			New-EventPieChartSvg -CsvPath $CsvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter 
-		
-		}
-		
 		
 		# Graph every midnight (24 hours)
 		if(Test-IsMidnight -AND $CsvHasEnoughData)
 		{
 			
-			$csvFileName = join-path $CsvDir "welp24h.CSV"
-			$SvgPath     = join-path $graphDir "$($start3).SVG"
+			# 24*4 = 96 = last 24 hours
+			# Event count System/App error/warning/info + security
 			
-			New-EventPieChartSvg -CsvPath $csvFileName -SvgPath $SvgPath -CsvDelimiter $CsvDelimiter
+			Set-Location $homeDir 
+			. .\New-GraphLineCount24hSVG.ps1 
+			New-GraphLineCount24hSVG -Last 96
+		
+			# Event count standard deviation System/App error/warning/info + security
+			. .\New-GraphLineStdDev24hSVG.ps1 
+			New-GraphLineStdDev24hSVG -Last 96
 			
 		}
 		
-		# Summary graph every 15 min 
-		
-		. .\Get-SummaryGraphSVG.ps1 
-		
-		@{
-			'DateTime' = $Summary.DateTime
-			
-			'System'=@{
-				
-				'Error'=@{ Count = $Summary.system.error.count }
-				'Warning'=@{ Count = $Summary.system.warning.count }
-				'Information'=@{ Count = $Summary.system.information.count }
-			
-			}
-				
-			'Application'=@{
-				
-				'Error'=@{ Count = $Summary.application.error.count }
-				'Warning'=@{ Count = $Summary.application.warning.count }
-				'Information'=@{ Count = $Summary.application.information.count }
-			
-			}
-			
-			'Security'=@{ 
-			
-				Count = $Summary.Security.count 
-			
-			}
-			
-		} | Get-SummaryGraphSVG 
-
 		# Read CSV, last $seconds seconds, write median to CSV
 		
 		if($CsvHasEnoughData){
@@ -188,12 +174,8 @@ Set-Location $homeDir
 			
 		}
 		
-		# Read all latest cliXML files, write json file
 		
-			#Set-Location $homeDir
-			#. .\Write-SummaryFile.ps1
-			#Write-SummaryFile
-		
+		# Write summary to windows event log (sic!)
 		Write-EventLogMessage -LogName 'Application' -ProviderName "$scriptName" -Message ($summary | convertto-json -depth 3) -Id '0' -Level '4' 
 
 		
@@ -273,14 +255,14 @@ Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filte
 Get-ChildItem $graphDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false -WarningVariable WV
 
 # 
-$filter = "security*.txt"
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($daysC) [days] ."
-Get-ChildItem $secDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false -WarningVariable WV 
+$filter = "security*risk*.json"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
+Get-ChildItem $secDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false -WarningVariable WV 
 
 #
-$filter = "security*.json"
-Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($daysC) [days] ."
-Get-ChildItem $secDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$daysC) } | Remove-Item -Force -Confirm:$false -WarningVariable WV
+$filter = "security*risk*.json"
+Write-verbose "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Delete $filter files older than $($days) [days] ."
+Get-ChildItem $secDir -file -filter $filter -WarningVariable WV | Where-Object{$_.CreationTime -le (get-date).AddDays(-$days) } | Remove-Item -Force -Confirm:$false -WarningVariable WV
 
 } # if( Test-IsMidnight )
 
@@ -301,10 +283,10 @@ Write-Verbose "$(Get-DateTimeFQDN) $($MyInvocation.MyCommand) Script executed in
 
 if($WV.count -ge 1){
 			
-			Write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Finished with '$($WV.count)' warning/s :"
-			$WV | convertTo-JSON | foreach-object -process{ write-debug $_ }
+	Write-debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Finished with '$($WV.count)' warning/s :"
+	$WV | convertTo-JSON | foreach-object -process{ write-debug $_ }
 		
-		}
+}
 
 $sw0.stop()
-stop-transcript 
+stop-transcript

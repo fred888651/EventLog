@@ -10,10 +10,12 @@ Set-StrictMode -Version 3
 		
 	# long FileName
     $start2 = $start.tostring("yyyy-MM-dd_HHmm")
-
+	$end2   = $end.tostring("yyyy-MM-dd_HHmm")
+	
 	# short filename
 	$start3 = $start.tostring("yyyy-MM-dd")
-
+	$end3   = $end.tostring("yyyy-MM-dd")
+	
 
 #############################################################################################################
 #############################################################################################################
@@ -196,6 +198,12 @@ Test-IntuneEnrolled
 
 # how many days to keep compressed/archived files
 [uint16]$daysC           = ($RetentionFactor * $days) 
+
+# Backup CSV? 
+[boolean]$BackupCSV = $true
+
+# Remove backup CSV files after $daysB days
+[uint16]$daysB = 7
 
 
 #

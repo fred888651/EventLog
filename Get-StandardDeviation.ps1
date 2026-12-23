@@ -26,14 +26,12 @@ Function Get-StandardDeviation{
         }
 
         $Mean = ($Values | Measure-Object -Average).Average
-        Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) Average '$($mean)' ."
-
+        
         [double]$SumOfSquares = 0
         
         $Values | ForEach-Object -Process{
 
             $SumOfSquares += [Math]::Pow(($_ - $Mean), 2)
-            Write-Debug "$(Get-DateTimeFQDN) $($myInvocation.myCommand.name) '$($SumOfSquares)'"
             
         }
 
